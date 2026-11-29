@@ -1,0 +1,6 @@
+.git
+Dockerfile
+.dockerignore
+cloudbuild.yaml
+nginx.conf
+vercel.json
