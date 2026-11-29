@@ -1,6 +1,6 @@
+# nginx.conf must stay in the build context (Dockerfile COPYs it)
 .git
 Dockerfile
 .dockerignore
 cloudbuild.yaml
-nginx.conf
 vercel.json
