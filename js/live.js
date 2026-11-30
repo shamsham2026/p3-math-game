@@ -1,8 +1,9 @@
 /**
  * 搶答模式 (Kahoot 式連線搶答)
  * - 教師開場：開房 → QR + 房號 → 學生掃碼入場 → 開始 → 逐題搶答 → 龍虎榜
- * - 技術：預設用 ntfy（純 HTTPS，學校網絡都用到；js/ntfy-bus.js）；網址加
- *   ?bus=mqtt 先至用免費公開 MQTT (broker.emqx.io，後備 hivemq / mosquitto)。
+ * - 技術：預設用 Cloudflare 中轉（純 HTTPS 短輪詢；js/cf-bus.js）；網址加
+ *   ?bus=ntfy 先至用 ntfy（js/ntfy-bus.js），?bus=mqtt 先至用免費公開
+ *   MQTT (broker.emqx.io，後備 hivemq / mosquitto)。
  *   每房一個 topic；唔經伺服器、唔使登入、唔使帳戶；只傳房號、名、答案同分數。
  * - 計分：答啱按速度計分（最快 1000 分，限時前答啱 500 分），答錯 0 分。
  * - 單人／雙人模式完全唔郁。
@@ -122,11 +123,19 @@
     };
   }
 
-  // 預設傳輸：ntfy（純 HTTPS）；網址加 ?bus=mqtt 先至用 MQTT
+  // 預設傳輸：Cloudflare 中轉（純 HTTPS 短輪詢）；網址加 ?bus=ntfy 先至
+  // 用 ntfy，?bus=mqtt 先至用 MQTT
   function useMqttTransport() {
     try {
       if (!global.location || !global.location.search) return false;
       return /(?:^|[?&])bus=mqtt(?:&|$)/.test(global.location.search);
+    } catch (e) { return false; }
+  }
+
+  function useNtfyTransport() {
+    try {
+      if (!global.location || !global.location.search) return false;
+      return /(?:^|[?&])bus=ntfy(?:&|$)/.test(global.location.search);
     } catch (e) { return false; }
   }
 
@@ -152,8 +161,35 @@
     };
   }
 
+  // Cloudflare 中轉 link（純 HTTPS 短輪詢）：將 CF bus 包成 link 介面
+  function createCfLink(room) {
+    var bus = null;
+    return {
+      connect: function (urls, onMsg) {
+        if (typeof global.createCfBus !== 'function') {
+          return Promise.reject(new Error('cf-bus.js 未載入'));
+        }
+        return new Promise(function (resolve, reject) {
+          bus = global.createCfBus(room, {
+            onConnect: function () { resolve(); },
+            onError: function (e) { reject(e || new Error('連唔到中轉伺服器')); }
+          });
+          bus.onMessage(onMsg);
+        });
+      },
+      subscribe: function (topic) { if (bus) bus.subscribe(topic); },
+      publish: function (topic, obj) { if (bus) bus.publish(topic, obj); },
+      disconnect: function () { if (bus) { try { bus.end(); } catch (e) {} bus = null; } }
+    };
+  }
+
   function createDefaultLink(room) {
     if (useMqttTransport()) return createMqttLink();
+    if (useNtfyTransport()) {
+      if (typeof global.createNtfyBus === 'function') return createNtfyLink(room);
+      return createMqttLink();
+    }
+    if (typeof global.createCfBus === 'function') return createCfLink(room);
     if (typeof global.createNtfyBus === 'function') return createNtfyLink(room);
     return createMqttLink();
   }
@@ -743,6 +779,9 @@
     BROKERS: BROKERS,
     NTFY_BASE: 'https://ntfy.sh',
     createNtfyBus: (typeof global.createNtfyBus === 'function' ? global.createNtfyBus : null),
+    CF_BASE: 'https://arena-relay.junesham.workers.dev',
+    createCfBus: (typeof global.createCfBus === 'function' ? global.createCfBus : null),
+    createCfLink: createCfLink,
     createDefaultLink: createDefaultLink,
     QUESTION_LIMIT_MS: QUESTION_LIMIT_MS,
     makeRoomCode: makeRoomCode,
