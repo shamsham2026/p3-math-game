@@ -494,7 +494,7 @@
       if (hidden) return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>';
       return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" class="geo-line"/>';
     }
-    function fillPoly(pts) { return '<polygon points="' + ptsStr(pts) + '" class="shape-fill"/>'; }
+    function fillPoly(pts) { return '<polygon points="' + ptsStr(pts) + '" class="solid-fill"/>'; }
     function poly(pts, hidden) {
       var s = '';
       for (var i = 0; i < pts.length; i++) s += edge(pts[i], pts[(i + 1) % pts.length], hidden);
@@ -528,7 +528,7 @@
       cylinder: {
         aria: '圓柱',
         body: function () {
-          var s = '<ellipse cx="160" cy="50" rx="54" ry="14" class="shape-fill"/>';
+          var s = '<ellipse cx="160" cy="50" rx="54" ry="14" class="solid-fill"/>';
           s += '<ellipse cx="160" cy="50" rx="54" ry="14" fill="none" class="geo-line"/>';
           s += edge([106, 50], [106, 118], false) + edge([214, 50], [214, 118], false);
           s += '<path d="M106,118 A54,14 0 0 1 214,118" fill="none" class="geo-line"/>';
@@ -581,7 +581,7 @@
       sphere: {
         aria: '球',
         body: function () {
-          var s = '<circle cx="160" cy="84" r="52" class="shape-fill"/>';
+          var s = '<circle cx="160" cy="84" r="52" class="solid-fill"/>';
           s += '<circle cx="160" cy="84" r="52" fill="none" class="geo-line"/>';
           s += '<path d="M130,62 Q148,48 168,56" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.75"/>';
           return s;

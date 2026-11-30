@@ -161,3 +161,6 @@
   font-weight: 700;
   fill: #0f2942;
 }
+
+/* 立體圖形填色：黃色（其他圖形維持藍色） */
+.solid-fill { fill: rgba(253, 224, 71, 0.55); stroke: none; }
