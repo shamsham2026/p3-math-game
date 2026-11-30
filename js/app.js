@@ -1258,6 +1258,8 @@
         SFX.click();
         state.mode = btn.getAttribute('data-mode');
         $$('[data-mode]').forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        var startBtn = $('#btn-start');
+        if (startBtn) startBtn.textContent = state.mode === 'live' ? '開一場搶答 ▶' : '開始遊戲 ▶';
       });
     });
     $$('[data-diff]').forEach(function (btn) {
@@ -1270,7 +1272,81 @@
 
     $('#btn-start').addEventListener('click', function () {
       SFX.click();
+      if (state.mode === 'live') {
+        if (typeof Live === 'undefined') {
+          alert('搶答模式元件未載入，請重新整理頁面再試。');
+          return;
+        }
+        Live.startHost(state.topic, state.difficulty);
+        return;
+      }
       openBrief();
+    });
+    $('#btn-join-live').addEventListener('click', function () {
+      SFX.click();
+      if (typeof Live === 'undefined') {
+        alert('搶答模式元件未載入，請重新整理頁面再試。');
+        return;
+      }
+      Live.showJoin();
+    });
+    // ---- 搶答模式：老師開場 ----
+    $('#btn-live-start').addEventListener('click', function () {
+      SFX.click();
+      var h = Live.getCurrentHost();
+      if (h) h.begin();
+    });
+    $('#btn-live-cancel').addEventListener('click', function () {
+      SFX.click();
+      Live.leaveLive();
+      initHome();
+    });
+    $('#btn-live-reveal').addEventListener('click', function () {
+      SFX.click();
+      var h = Live.getCurrentHost();
+      if (h) h.reveal();
+    });
+    $('#btn-live-next').addEventListener('click', function () {
+      SFX.click();
+      var h = Live.getCurrentHost();
+      if (h) h.next();
+    });
+    $('#btn-live-end').addEventListener('click', function () {
+      SFX.click();
+      var h = Live.getCurrentHost();
+      if (h) h.end();
+    });
+    $('#btn-live-end2').addEventListener('click', function () {
+      SFX.click();
+      var h = Live.getCurrentHost();
+      if (h) h.end();
+    });
+    $('#btn-live-again').addEventListener('click', function () {
+      SFX.click();
+      Live.startHost(state.topic, state.difficulty);
+    });
+    $('#btn-live-home').addEventListener('click', function () {
+      SFX.click();
+      Live.leaveLive();
+      initHome();
+    });
+    // ---- 搶答模式：學生參加 ----
+    $('#btn-live-join').addEventListener('click', function () {
+      SFX.click();
+      var room = ($('#live-join-room').value || '').trim().toUpperCase();
+      var name = ($('#live-join-name').value || '').trim();
+      if (!room) { alert('請輸入房號。'); return; }
+      if (!name) { alert('請輸入你嘅名。'); return; }
+      Live.startPlayer(room, name);
+    });
+    $('#btn-live-join-home').addEventListener('click', function () {
+      SFX.click();
+      initHome();
+    });
+    $('#btn-live-p-home').addEventListener('click', function () {
+      SFX.click();
+      Live.leaveLive();
+      initHome();
     });
     $('#btn-brief-go').addEventListener('click', function () { startGame(); });
     $('#btn-brief-back').addEventListener('click', function () {
@@ -1331,5 +1407,10 @@
     bind();
     bindVersusOrientation();
     initHome();
+    // 搶答模式：掃 QR 碼入嚟（?room=XXXXXX）即開加入畫面
+    try {
+      var m = (window.location.search || '').match(/[?&]room=([A-Za-z0-9]{6})/);
+      if (m && typeof Live !== 'undefined') Live.showJoin(m[1].toUpperCase());
+    } catch (e) {}
   });
 })();

@@ -164,3 +164,50 @@
 
 /* 立體圖形填色：黃色（其他圖形維持藍色） */
 .solid-fill { fill: rgba(253, 224, 71, 0.55); stroke: none; }
+
+/* ============ 搶答模式（Kahoot 式連線搶答） ============ */
+.btn.big { font-size: 1.15rem; padding: 0.8rem 1.6rem; }
+.live-host, .live-player { max-width: 720px; margin: 0 auto; padding: 1rem; }
+.live-host h2, .live-player h2 { margin: 0.4rem 0 0.8rem; }
+.live-host h3, .live-player h3 { margin: 1rem 0 0.4rem; }
+.live-qr-wrap { max-width: 280px; margin: 0.6rem auto; background: #fff; padding: 0.6rem; border-radius: 12px; border: 2px solid #e2e8f0; }
+.live-qr-wrap img { display: block; }
+.live-room-code { font-size: 2.6rem; font-weight: 800; letter-spacing: 0.18em; text-align: center; color: #0f2942; }
+.live-hint { text-align: center; color: #475569; margin: 0.4rem 0; }
+.live-join-url { text-align: center; font-size: 0.85rem; color: #64748b; word-break: break-all; }
+.live-meta { text-align: center; color: #334155; font-weight: 600; }
+.live-status { text-align: center; color: #64748b; }
+.live-players { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; min-height: 2.2rem; }
+.live-player-chip { background: #dbeafe; color: #1e40af; border-radius: 999px; padding: 0.3rem 0.9rem; font-weight: 600; }
+.live-empty { text-align: center; color: #94a3b8; }
+.live-q-progress { font-weight: 700; color: #64748b; margin-bottom: 0.5rem; }
+.live-host-q, .live-p-q { font-size: 1.25rem; line-height: 1.5; margin: 0.5rem 0 1rem; }
+.live-host-q .q-diagram, .live-p-q .q-diagram { max-width: 340px; margin: 0.5rem auto; }
+.live-host-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1rem; }
+.live-choice-chip { display: flex; align-items: center; gap: 0.5rem; color: #fff; border-radius: 10px; padding: 0.7rem 0.9rem; font-weight: 700; }
+.live-choice-shape { font-size: 1.2rem; }
+.live-answer-count { text-align: center; font-size: 1.1rem; font-weight: 700; margin: 0.8rem 0; }
+.live-correct { font-size: 1.2rem; text-align: center; }
+.live-results { list-style: none; padding: 0; margin: 0.6rem 0; }
+.live-results li { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.45rem 0.2rem; border-bottom: 1px solid #e2e8f0; }
+.live-board-list { list-style: none; padding: 0; margin: 0.6rem 0; }
+.live-board-list li { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0.4rem; border-bottom: 1px solid #e2e8f0; }
+.live-board-list li.live-me { background: #fef9c3; border-radius: 8px; }
+.live-rank { font-size: 1.2rem; min-width: 2rem; text-align: center; }
+.live-name { flex: 1; font-weight: 600; }
+.live-score { font-weight: 800; color: #0f766e; }
+.live-label { display: block; font-weight: 700; margin: 0.8rem 0; }
+.live-label input { display: block; width: 100%; margin-top: 0.3rem; font-size: 1.2rem; padding: 0.6rem 0.8rem; border: 2px solid #cbd5e1; border-radius: 10px; }
+.live-p-countdown { text-align: center; font-weight: 800; color: #dc2626; font-size: 1.1rem; }
+.live-p-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0.8rem 0; }
+.live-answer-btn { display: flex; align-items: center; gap: 0.6rem; color: #fff; border: none; border-radius: 12px; padding: 1rem 0.9rem; font-size: 1.1rem; font-weight: 700; cursor: pointer; min-height: 64px; text-align: left; }
+.live-answer-btn:disabled { opacity: 0.45; cursor: default; }
+.live-answer-btn.live-picked { opacity: 1; outline: 4px solid #0f2942; }
+.live-p-answered { text-align: center; font-weight: 700; color: #64748b; }
+.live-result-good { font-size: 1.4rem; font-weight: 800; color: #15803d; text-align: center; }
+.live-result-bad { font-size: 1.2rem; font-weight: 700; color: #b91c1c; text-align: center; }
+.live-my-score { text-align: center; font-weight: 700; font-size: 1.1rem; }
+@media (max-width: 480px) {
+  .live-room-code { font-size: 2rem; }
+  .live-host-choices, .live-p-choices { grid-template-columns: 1fr; }
+}

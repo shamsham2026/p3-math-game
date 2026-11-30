@@ -106,6 +106,71 @@
     }, extra));
   }
 
+  /**
+   * Evaluate a simple integer expression using only + - × ( ) .
+   * Used to check that wrong "列式" options really give a different answer.
+   * Returns NaN on bad input. No eval() — tiny recursive-descent parser.
+   */
+  function evalExpr(str) {
+    var t = String(str || '').replace(/×/g, '*').replace(/−/g, '-').replace(/\s+/g, '');
+    var i = 0;
+    function parseExpr() {
+      var v = parseTerm();
+      while (i < t.length && (t[i] === '+' || t[i] === '-')) {
+        var op = t[i++];
+        var r = parseTerm();
+        v = op === '+' ? v + r : v - r;
+      }
+      return v;
+    }
+    function parseTerm() {
+      var v = parseFactor();
+      while (i < t.length && t[i] === '*') {
+        i++;
+        v *= parseFactor();
+      }
+      return v;
+    }
+    function parseFactor() {
+      if (t[i] === '(') {
+        i++;
+        var v = parseExpr();
+        if (t[i] === ')') i++;
+        return v;
+      }
+      var n = '';
+      while (i < t.length && t[i] >= '0' && t[i] <= '9') n += t[i++];
+      return n === '' ? NaN : parseInt(n, 10);
+    }
+    if (!t) return NaN;
+    var v = parseExpr();
+    return (i === t.length && isFinite(v)) ? v : NaN;
+  }
+
+  /**
+   * From candidate expression strings, keep up to n whose value differs
+   * from `ans` (and is a sensible P3 number: 0..9999), shuffled.
+   * Throws if fewer than n valid wrong options — the round generator
+   * catches this and retries with a fresh scenario.
+   */
+  function wrongExprs(correctExpr, candidates, ans, n) {
+    n = n || 3;
+    var out = [];
+    var seen = {};
+    var list = global.U.shuffle(candidates.slice());
+    for (var i = 0; i < list.length && out.length < n; i++) {
+      if (list[i] === correctExpr) continue;
+      if (seen[list[i]]) continue;
+      var v = evalExpr(list[i]);
+      if (!isFinite(v) || v < 0 || v > 9999) continue;
+      if (Math.abs(v - ans) < 1e-9) continue;
+      seen[list[i]] = true;
+      out.push(list[i]);
+    }
+    if (out.length < n) throw new Error('not enough wrong exprs');
+    return out;
+  }
+
   function sameSet(a, b) {
     if (!a || !b || a.length !== b.length) return false;
     var as = a.map(function (x) { return String(x); }).sort();
@@ -205,6 +270,8 @@ var NAMES = ['小明', '小美', '志傑', '嘉欣', '阿樂', '詠詩', '子晴
     remQ: remQ,
     timeQ: timeQ,
     sameSet: sameSet,
+    evalExpr: evalExpr,
+    wrongExprs: wrongExprs,
     name: function () { return global.U.pick(NAMES); },
     estimateChoices: estimateChoices
   };

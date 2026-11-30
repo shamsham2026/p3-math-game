@@ -12,7 +12,7 @@
   <meta name="description" content="香港小三數學競技場——乘法、除法、圓括號、乘加乘減、重量、24小時報時制、平行線、平行四邊形、三角形；隨機出題、限時計分、雙人對賽。" />
   <title>小三數學競技場</title>
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/enhancements.css" />
+  <link rel="stylesheet" href="css/enhancements.css?v=2" />
 </head>
 <body class="ipad-ready">
   <div class="app">
@@ -51,6 +51,7 @@
             <div class="chip-group" role="group" aria-label="模式">
               <button type="button" class="chip selected" data-mode="solo">單人練習</button>
               <button type="button" class="chip" data-mode="versus">雙人對賽</button>
+              <button type="button" class="chip" data-mode="live">搶答模式</button>
             </div>
           </div>
 
@@ -67,6 +68,7 @@
         <div class="row actions">
           <button type="button" class="btn btn-primary" id="btn-start">開始遊戲 ▶</button>
           <button type="button" class="btn btn-ghost" id="btn-heat">乘法表熱力圖</button>
+          <button type="button" class="btn btn-ghost" id="btn-join-live">加入搶答</button>
         </div>
       </div>
 
@@ -228,23 +230,117 @@
   <script src="js/utils.js"></script>
   <script src="js/fractions.js"></script>
   <script src="js/audio.js"></script>
+    <!-- 搶答模式：老師開場 -->
+    <section id="screen-live-host" class="screen" aria-label="搶答模式老師開場">
+      <div class="live-host">
+        <div class="live-phase" data-phase="lobby">
+          <h2>搶答模式 · 老師開場</h2>
+          <div class="live-qr-wrap"><div id="live-qr"></div></div>
+          <div class="live-room-code" id="live-room-code">開緊房…</div>
+          <p class="live-hint">學生用手機掃上面嘅 QR 碼，或者喺主頁撳「加入搶答」輸入房號。</p>
+          <p class="live-join-url" id="live-join-url"></p>
+          <p class="live-meta" id="live-meta"></p>
+          <h3>已加入（<span id="live-player-count">0</span> 人）</h3>
+          <div class="live-players" id="live-players"></div>
+          <div class="row actions">
+            <button type="button" class="btn btn-primary big" id="btn-live-start" disabled>開始搶答</button>
+            <button type="button" class="btn btn-ghost" id="btn-live-cancel">取消</button>
+          </div>
+          <p class="live-status" id="live-status">連線緊…</p>
+        </div>
+        <div class="live-phase" data-phase="question" hidden>
+          <div class="live-q-progress" id="live-q-progress"></div>
+          <div class="live-host-q" id="live-host-q"></div>
+          <div class="live-host-choices" id="live-host-choices"></div>
+          <div class="live-answer-count" id="live-answer-count"></div>
+          <div class="row actions">
+            <button type="button" class="btn btn-primary" id="btn-live-reveal">揭曉答案</button>
+            <button type="button" class="btn btn-ghost" id="btn-live-end">結束</button>
+          </div>
+        </div>
+        <div class="live-phase" data-phase="reveal" hidden>
+          <div class="live-reveal" id="live-reveal"></div>
+          <h3>龍虎榜</h3>
+          <div class="live-board" id="live-board"></div>
+          <div class="row actions">
+            <button type="button" class="btn btn-primary big" id="btn-live-next">下一題</button>
+            <button type="button" class="btn btn-ghost" id="btn-live-end2">結束</button>
+          </div>
+        </div>
+        <div class="live-phase" data-phase="end" hidden>
+          <h2>搶答完結</h2>
+          <div class="live-board" id="live-final-board"></div>
+          <div class="row actions">
+            <button type="button" class="btn btn-primary" id="btn-live-again">再開一場</button>
+            <button type="button" class="btn btn-ghost" id="btn-live-home">返回主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 搶答模式：學生參加 -->
+    <section id="screen-live-player" class="screen" aria-label="搶答模式學生參加">
+      <div class="live-player">
+        <div class="live-phase" data-phase="join">
+          <h2>加入搶答</h2>
+          <p class="live-hint">輸入老師畀你嘅房號同你嘅名。</p>
+          <label class="live-label">房號
+            <input id="live-join-room" type="text" inputmode="text" autocomplete="off" maxlength="6" placeholder="例如 ABC123">
+          </label>
+          <label class="live-label">你嘅名
+            <input id="live-join-name" type="text" autocomplete="off" maxlength="12" placeholder="例如 阿樂">
+          </label>
+          <div class="row actions">
+            <button type="button" class="btn btn-primary big" id="btn-live-join">加入</button>
+            <button type="button" class="btn btn-ghost" id="btn-live-join-home">返回主頁</button>
+          </div>
+        </div>
+        <div class="live-phase" data-phase="lobby" hidden>
+          <h2>已加入！等老師開始…</h2>
+          <p class="live-meta" id="live-wait-room"></p>
+          <p class="live-meta" id="live-wait-name"></p>
+        </div>
+        <div class="live-phase" data-phase="question" hidden>
+          <div class="live-q-progress" id="live-p-progress"></div>
+          <div class="live-p-countdown" id="live-p-countdown"></div>
+          <div class="live-p-q" id="live-p-q"></div>
+          <div class="live-p-choices" id="live-p-choices"></div>
+          <p class="live-p-answered" id="live-p-answered" hidden>已作答，等緊其他同學…</p>
+        </div>
+        <div class="live-phase" data-phase="reveal" hidden>
+          <div id="live-p-reveal"></div>
+        </div>
+        <div class="live-phase" data-phase="end" hidden>
+          <h2>搶答完結</h2>
+          <div id="live-p-final"></div>
+          <div class="row actions">
+            <button type="button" class="btn btn-primary" id="btn-live-p-home">返回主頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   <script src="js/storage.js"></script>
   <script src="js/diagrams.js"></script>
   <script src="js/adventure.js"></script>
   <script src="js/scratchpad.js"></script>
-  <script src="js/generators/helpers.js"></script>
+  <script src="js/generators/helpers.js?v=2"></script>
   <script src="js/generators/multiplication.js"></script>
   <script src="js/generators/division.js"></script>
-  <script src="js/generators/brackets.js"></script>
-  <script src="js/generators/muladd.js"></script>
+  <script src="js/generators/brackets.js?v=2"></script>
+  <script src="js/generators/muladd.js?v=2"></script>
   <script src="js/generators/weight.js"></script>
   <script src="js/generators/time24.js"></script>
   <script src="js/generators/parallel.js"></script>
   <script src="js/generators/parallelogram.js"></script>
   <script src="js/generators/triangle.js"></script>
   <script src="js/generators/solids.js"></script>
-  <script src="js/generators/index.js"></script>
+  <script src="js/generators/index.js?v=2"></script>
   <script src="js/game.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/mqtt.min.js"></script>
+  <script src="js/ntfy-bus.js"></script>
+  <script src="js/live.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
 </body>
 </html>
