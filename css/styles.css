@@ -1551,6 +1551,89 @@ body:has(#screen-play.active) {
 .versus-play.vs-landscape .scratch-host--vs { display: block; }
 .versus-play.vs-landscape .scratch-host--vs .scratch-canvas { height: 180px; }
 .versus-play.vs-landscape .vs-answer .numpad button { min-height: 40px; }
+
+/* —— 雙人對賽 · 橫向面對面（iPad 橫放）——
+   直向時兩位玩家已經係面對面（上家 180°，下家正向）。
+   iPad 橫放時，將成個直向佈局逆時針轉 90°：玩家 A 坐闊邊左端，
+   玩家 B 坐闊邊右端，各自嗰半正向對住自己；中間條帶跟 B 嗰邊
+   （同直向一樣）。只限觸控平板（pointer: coarse），細熒幕橫放
+   仍用原本左右並排。單人模式、題目、出題、計分、計時全部唔郁。
+   做法：成個 #versus-play 互換闊高（闊 100dvh、高 100vw）再
+   rotate(-90deg)，中間點放喺熒幕正中，入面排版沿用直向嗰套，
+   所以算草、按鈕、觸控全部跟住轉，唔使改 JS。 */
+@media (orientation: landscape) and (min-width: 1024px) and (pointer: coarse) {
+  .versus-play.vs-landscape {
+    position: fixed;
+    left: calc(50vw - 50dvh);
+    top: calc(50dvh - 50vw);
+    width: 100dvh;
+    height: 100vw;
+    max-height: none;
+    flex-direction: column;
+    transform: rotate(-90deg);
+  }
+  /* 上家（左端）保持 180°：淨旋轉 +90°（180° − 90°），左邊玩家睇到正字 */
+  .versus-play.vs-landscape .vs-top {
+    transform: rotate(180deg);
+    border-bottom: 1px solid rgba(56,189,248,.25);
+    border-right: none;
+  }
+  .versus-play.vs-landscape .vs-bottom {
+    border-top: 1px solid rgba(244,114,182,.25);
+    border-left: none;
+  }
+  .versus-play.vs-landscape .vs-panel { height: auto; }
+  .versus-play.vs-landscape .vs-panel-inner {
+    height: auto;
+    padding: 0.4rem 0.65rem 0.5rem;
+  }
+  /* 中間帶還原做橫條（同直向一樣） */
+  .versus-play.vs-landscape .vs-mid {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    min-height: 72px;
+    max-height: 92px;
+    height: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.15rem 0.45rem;
+    overflow: hidden;
+    border-top: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+    border-left: none;
+    border-right: none;
+  }
+  .versus-play.vs-landscape .vs-quit {
+    position: absolute;
+    right: 0.4rem;
+    top: 0.25rem;
+    width: auto;
+    margin-top: 0;
+    padding: 0.25rem 0.55rem;
+  }
+  .versus-play.vs-landscape .vs-center-root { order: 0; max-width: 420px; }
+  .versus-play.vs-landscape .vs-mid-hint { order: 0; font-size: 0.65rem; }
+  .versus-play.vs-landscape .vs-next-btn {
+    order: 0;
+    width: auto !important;
+    min-width: 8rem;
+    padding: 0.4rem 1rem !important;
+    font-size: 0.85rem !important;
+  }
+  .versus-play.vs-landscape .vs-center { padding: 0.1rem 0.25rem; }
+  .versus-play.vs-landscape .vs-center-scores {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.15rem;
+  }
+  .versus-play.vs-landscape .vs-center-title { order: 0; font-size: 0.72rem; }
+  .versus-play.vs-landscape .vs-center-bird-row { flex-direction: row; gap: 0.4rem; }
+  .versus-play.vs-landscape .vs-mini-bar { width: auto; flex: 1; }
+}
 .adv-chip {
   background: #e0f2fe;
   color: #075985;
