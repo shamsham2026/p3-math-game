@@ -61,7 +61,8 @@
   }
 
   function genEasy() {
-    return makeIdentifyQuestion(false);
+    // 轉動角度，令同一種三角形以不同方向出現，10 題一局唔會重複
+    return makeIdentifyQuestion(true);
   }
 
   function genNormal() {

@@ -27,9 +27,33 @@
     return t.gen(diff);
   }
 
+  // Same question = same type + same prompt + same answer (choice order
+  // does not matter). Used so a round never repeats a question.
+  function questionKey(q) {
+    var a = q && q.answer;
+    try { a = JSON.stringify(a); } catch (e) { a = String(a); }
+    return (q ? q.type : '') + '|' + (q ? q.promptHtml : '') + '|' + a;
+  }
+
   function generateRound(topicId, count, diff) {
     var list = [];
+    var seen = {};
     var guard = 0;
+    while (list.length < count && guard < count * 8) {
+      guard++;
+      try {
+        var q = generateOne(topicId, diff);
+        var k = questionKey(q);
+        if (seen[k]) continue;
+        seen[k] = true;
+        list.push(q);
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    // Safety net: if a generator's unique pool is smaller than the round,
+    // top up with repeats so the round is never short.
+    guard = 0;
     while (list.length < count && guard < count * 8) {
       guard++;
       try {
