@@ -4,6 +4,7 @@
  * - 不超過三個數的加減混合計算
  * - 只限一對圓括號（無多重括號）
  * - 數值不多於四位數，運算過程及結果不出現負數
+ * - 應用題：隨機生成，數字、人物、物品每次都不同
  */
 (function (global) {
   'use strict';
@@ -18,10 +19,170 @@
     };
   }
 
+
+  // 應用題用的物品（每次隨機揀一樣）
+  var WORD_ITEMS = [
+    { thing: '糖', unit: '粒' },
+    { thing: '波子', unit: '粒' },
+    { thing: '提子', unit: '粒' },
+    { thing: '蘋果', unit: '個' },
+    { thing: '橙', unit: '個' },
+    { thing: '貼紙', unit: '張' },
+    { thing: '鉛筆', unit: '支' }
+  ];
+
+  var WORD_GOODS = ['水壺', '雨傘', '文具盒', '畫簿', '書包', '筆袋'];
+
+  function wordQ(prompt, ans, unitText, exprText, innerText, innerVal, outerTpl, explain) {
+    return global.GH.fillQ(
+      'brackets',
+      global.GH.word(prompt),
+      ans,
+      {
+        unitText: unitText,
+        guide: makeGuideCalc(exprText, innerText, innerVal, outerTpl, ans, explain)
+      }
+    );
+  }
+
+  // 簡易：兩位數應用題
+  function wordEasy() {
+    var U = global.U;
+    var GH = global.GH;
+    var t = U.randInt(1, 3);
+    var name = GH.name();
+    var item = U.pick(WORD_ITEMS);
+    var a, b, c, inner, ans, expr, innerText, outerTpl, explain;
+
+    if (t === 1) {
+      // (a + b) - c：共有，再送走一部分
+      a = U.randInt(12, 35);
+      b = U.randInt(11, 35);
+      inner = a + b;
+      c = U.randInt(10, inner - 8);
+      ans = inner - c;
+      expr = '(' + a + ' + ' + b + ') − ' + c;
+      innerText = a + ' + ' + b;
+      outerTpl = '{x} − ' + c;
+      explain = '可列式為 (' + a + ' + ' + b + ') − ' + c + '，先算圓括號內 ' + a + ' + ' + b + ' = ' + inner + '，再算 ' + inner + ' − ' + c + ' = ' + ans;
+      return wordQ(name + '有 ' + a + ' ' + item.unit + item.thing + '，又買咗 ' + b + ' ' + item.unit + '，送咗 ' + c + ' ' + item.unit + '畀朋友，仲有幾多' + item.unit + item.thing + '？', ans, item.unit, expr, innerText, inner, outerTpl, explain);
+    }
+
+    if (t === 2) {
+      // a + (b + c)：儲錢
+      a = U.randInt(15, 45);
+      b = U.randInt(12, 35);
+      c = U.randInt(11, 30);
+      inner = b + c;
+      ans = a + inner;
+      expr = a + ' + (' + b + ' + ' + c + ')';
+      innerText = b + ' + ' + c;
+      outerTpl = a + ' + {x}';
+      explain = '可列式為 ' + a + ' + (' + b + ' + ' + c + ')，先算圓括號內 ' + b + ' + ' + c + ' = ' + inner + '，再算 ' + a + ' + ' + inner + ' = ' + ans;
+      return wordQ(name + '原有 ' + a + ' 元，今日儲咗 ' + b + ' 元，聽日再儲 ' + c + ' 元，兩日後佢有幾多蚊？', ans, '元', expr, innerText, inner, outerTpl, explain);
+    }
+
+    // a - (b - c)：送走再收返（送出的不可多過原有的）
+    a = U.randInt(30, 70);
+    b = U.randInt(18, a - 12);
+    c = U.randInt(10, b - 8);
+    inner = b - c;
+    ans = a - inner;
+    expr = a + ' − (' + b + ' − ' + c + ')';
+    innerText = b + ' − ' + c;
+    outerTpl = a + ' − {x}';
+    explain = '可列式為 ' + a + ' − (' + b + ' − ' + c + ')，先算圓括號內 ' + b + ' − ' + c + ' = ' + inner + '，再算 ' + a + ' − ' + inner + ' = ' + ans;
+    return wordQ(name + '有 ' + a + ' ' + item.unit + item.thing + '，送咗 ' + b + ' ' + item.unit + '畀朋友，媽媽又畀咗 ' + c + ' ' + item.unit + '佢，仲有幾多' + item.unit + item.thing + '？', ans, item.unit, expr, innerText, inner, outerTpl, explain);
+  }
+
+  // 普通：三位數應用題
+  function wordNormal() {
+    var U = global.U;
+    var GH = global.GH;
+    var t = U.randInt(1, 3);
+    var name = GH.name();
+    var b, c, inner, a, ans, expr, innerText, outerTpl, explain;
+
+    if (t === 1) {
+      // a - (b + c)：圖書館借書
+      b = U.randInt(45, 180);
+      c = U.randInt(35, 160);
+      inner = b + c;
+      a = inner + U.randInt(40, 250);
+      ans = a - inner;
+      expr = a + ' − (' + b + ' + ' + c + ')';
+      innerText = b + ' + ' + c;
+      outerTpl = a + ' − {x}';
+      explain = '可列式為 ' + a + ' − (' + b + ' + ' + c + ')，先算圓括號內 ' + b + ' + ' + c + ' = ' + inner + '，再算 ' + a + ' − ' + inner + ' = ' + ans;
+      return wordQ('圖書館原有 ' + a + ' 本書，今日借出咗 ' + b + ' 本，又借出咗 ' + c + ' 本，仲有幾多本書？', ans, '本', expr, innerText, inner, outerTpl, explain);
+    }
+
+    if (t === 2) {
+      // a + (b - c)：用錢再收錢（用的不可多過原有的）
+      a = U.randInt(180, 380);
+      b = U.randInt(60, a - 20);
+      c = U.randInt(25, b - 25);
+      inner = b - c;
+      ans = a + inner;
+      expr = a + ' + (' + b + ' − ' + c + ')';
+      innerText = b + ' − ' + c;
+      outerTpl = a + ' + {x}';
+      explain = '可列式為 ' + a + ' + (' + b + ' − ' + c + ')，先算圓括號內 ' + b + ' − ' + c + ' = ' + inner + '，再算 ' + a + ' + ' + inner + ' = ' + ans;
+      return wordQ(name + '有 ' + a + ' 元，買嘢用咗 ' + b + ' 元，之後媽媽畀返 ' + c + ' 元佢，佢依家有幾多蚊？', ans, '元', expr, innerText, inner, outerTpl, explain);
+    }
+
+    // a - (b + c)：購物找贖
+    var g1 = U.pick(WORD_GOODS);
+    var g2 = U.pick(WORD_GOODS);
+    if (g2 === g1) g2 = '故事書';
+    var item1 = U.randInt(45, 135);
+    var item2 = U.randInt(38, 115);
+    var totalCost = item1 + item2;
+    var paid = (Math.floor(totalCost / 100) + 1) * 100;
+    if (paid < totalCost + 20) paid += 100;
+    var change = paid - totalCost;
+    return wordQ(name + '買咗一個售價 ' + item1 + ' 元嘅' + g1 + '同一個售價 ' + item2 + ' 元嘅' + g2 + '，付咗 ' + paid + ' 元，應找回幾多蚊？', change, '元', paid + ' − (' + item1 + ' + ' + item2 + ')', item1 + ' + ' + item2, totalCost, paid + ' − {x}', '可列式為 ' + paid + ' − (' + item1 + ' + ' + item2 + ')，先算共需 ' + totalCost + ' 元，再算找回 ' + paid + ' − ' + totalCost + ' = ' + change + ' 元');
+  }
+
+  // 挑戰：較大數字應用題
+  function wordHard() {
+    var U = global.U;
+    var GH = global.GH;
+    var t = U.randInt(1, 2);
+    var b, c, inner, a, ans, expr, innerText, outerTpl, explain;
+
+    if (t === 1) {
+      // a - (b + c)：學校學生外遊
+      b = U.randInt(125, 420);
+      c = U.randInt(115, 380);
+      inner = b + c;
+      a = inner + U.randInt(150, 650);
+      if (a > 2500) a = inner + 320;
+      ans = a - inner;
+      expr = a + ' − (' + b + ' + ' + c + ')';
+      innerText = b + ' + ' + c;
+      outerTpl = a + ' − {x}';
+      explain = '可列式為 ' + a + ' − (' + b + ' + ' + c + ')，先算圓括號內 ' + b + ' + ' + c + ' = ' + inner + '，再算 ' + a + ' − ' + inner + ' = ' + ans;
+      return wordQ('學校有 ' + a + ' 名學生，' + b + ' 名去咗旅行，' + c + ' 名去咗比賽，仲有幾多名學生留喺學校？', ans, '名', expr, innerText, inner, outerTpl, explain);
+    }
+
+    // a + (b + c)：工廠生產
+    a = U.randInt(120, 420);
+    b = U.randInt(110, 380);
+    c = U.randInt(100, 350);
+    inner = b + c;
+    ans = a + inner;
+    expr = a + ' + (' + b + ' + ' + c + ')';
+    innerText = b + ' + ' + c;
+    outerTpl = a + ' + {x}';
+    explain = '可列式為 ' + a + ' + (' + b + ' + ' + c + ')，先算圓括號內 ' + b + ' + ' + c + ' = ' + inner + '，再算 ' + a + ' + ' + inner + ' = ' + ans;
+    return wordQ('工廠第一日生產咗 ' + a + ' 件玩具，第二日生產咗 ' + b + ' 件，第三日生產咗 ' + c + ' 件，三日共生產咗幾多件玩具？', ans, '件', expr, innerText, inner, outerTpl, explain);
+  }
+
   function genEasy() {
     var U = global.U;
     var GH = global.GH;
-    var pattern = U.randInt(1, 3);
+    var pattern = U.randInt(1, 4);
     var a, b, c, ans, exprText, innerText, innerVal, outerTpl, explain;
 
     if (pattern === 1) {
@@ -59,6 +220,8 @@
       explain = '先算圓括號內 ' + b + ' − ' + c + ' = ' + innerVal + '，再算 ' + a + ' − ' + innerVal + ' = ' + ans;
     }
 
+    if (pattern === 4) return wordEasy();
+
     return GH.fillQ(
       'brackets',
       GH.lead('計算下列算式：') + GH.expr(exprText + ' = ?'),
@@ -72,7 +235,7 @@
   function genNormal() {
     var U = global.U;
     var GH = global.GH;
-    var kind = U.randInt(1, 3);
+    var kind = U.randInt(1, 4);
 
     if (kind === 1) {
       // 三位數 a - (b + c)
@@ -123,6 +286,8 @@
         }
       );
     }
+
+    if (kind === 4) return wordNormal();
 
     // 運算次序判斷（比較題）
     var x = U.randInt(60, 120);
@@ -178,7 +343,7 @@
   function genHard() {
     var U = global.U;
     var GH = global.GH;
-    var kind = U.randInt(1, 2);
+    var kind = U.randInt(1, 3);
 
     if (kind === 1) {
       // 四位數以內三數括號運算
@@ -205,6 +370,8 @@
         }
       );
     }
+
+    if (kind === 3) return wordHard();
 
     // 兩步應用題：購物找贖（總額減去兩件貨品之和）
     var name = GH.name();
