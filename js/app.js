@@ -29,7 +29,8 @@
     time24: '12 小時同 24 小時互換，記得補零。',
     parallel: '平行線不相交，距離處處相等。',
     para: '兩組對邊分別平行。正方形同長方形都係平行四邊形。',
-    triangle: '辨認等邊、等腰、直角、等腰直角及不等邊三角形，以及它們的關係。'
+    triangle: '辨認等邊、等腰、直角、等腰直角及不等邊三角形，以及它們的關係。',
+    solids: '辨認立體圖形：角柱、圓柱、角錐、圓錐同球，認識佢哋嘅名稱同特徵。'
   };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };

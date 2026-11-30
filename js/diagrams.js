@@ -60,7 +60,13 @@
       '<polygon points="14,32 30,32 36,16 20,16" class="ti-shape"/>',
     triangle:
       '<circle cx="24" cy="24" r="20" class="ti-bg"/>' +
-      '<polygon points="24,12 12,34 36,34" class="ti-shape"/>'
+      '<polygon points="24,12 12,34 36,34" class="ti-shape"/>',
+    solids:
+      '<circle cx="24" cy="24" r="20" class="ti-bg"/>' +
+      '<polygon points="24,9 37,16.5 37,31.5 24,39 11,31.5 11,16.5" class="ti-shape"/>' +
+      '<line x1="24" y1="24" x2="24" y2="9" class="ti-cross"/>' +
+      '<line x1="24" y1="24" x2="37" y2="31.5" class="ti-cross"/>' +
+      '<line x1="24" y1="24" x2="11" y2="31.5" class="ti-cross"/>'
   };
 
   function topicIcon(id) {
@@ -478,6 +484,116 @@
     return wrap(body, sp.aria, 'q-diagram--triangle');
   }
 
+  /**
+   * 3S3 立體圖形 SVG：三角柱、五角柱、六角柱、圓柱、圓錐、
+   * 三角錐、四角錐、五角錐、球（簡單斜投影，隱藏邊用虛線）。
+   */
+  function solidSvg(id) {
+    function ptsStr(pts) { return pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' '); }
+    function edge(a, b, hidden) {
+      if (hidden) return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>';
+      return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" class="geo-line"/>';
+    }
+    function fillPoly(pts) { return '<polygon points="' + ptsStr(pts) + '" class="shape-fill"/>'; }
+    function poly(pts, hidden) {
+      var s = '';
+      for (var i = 0; i < pts.length; i++) s += edge(pts[i], pts[(i + 1) % pts.length], hidden);
+      return s;
+    }
+    function offset(pts, dx, dy) { return pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); }
+    function prism(front, dx, dy) {
+      var back = offset(front, dx, dy);
+      var s = fillPoly(front) + poly(back, true) + poly(front, false);
+      for (var i = 0; i < front.length; i++) s += edge(front[i], back[i], false);
+      return s;
+    }
+
+    var specs = {
+      triPrism: {
+        aria: '三角柱',
+        body: function () { return prism([[105, 122], [175, 122], [140, 58]], 48, -30); }
+      },
+      pentPrism: {
+        aria: '五角柱',
+        body: function () {
+          return prism([[132, 46], [177.7, 77.4], [160.1, 129.2], [103.9, 129.2], [86.3, 77.4]], 46, -28);
+        }
+      },
+      hexPrism: {
+        aria: '六角柱',
+        body: function () {
+          return prism([[172, 90], [150, 128.1], [106, 128.1], [84, 90], [106, 51.9], [150, 51.9]], 46, -28);
+        }
+      },
+      cylinder: {
+        aria: '圓柱',
+        body: function () {
+          var s = '<ellipse cx="160" cy="50" rx="54" ry="14" class="shape-fill"/>';
+          s += '<ellipse cx="160" cy="50" rx="54" ry="14" fill="none" class="geo-line"/>';
+          s += edge([106, 50], [106, 118], false) + edge([214, 50], [214, 118], false);
+          s += '<path d="M106,118 A54,14 0 0 1 214,118" fill="none" class="geo-line"/>';
+          s += '<path d="M106,118 A54,14 0 0 0 214,118" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="5 4"/>';
+          return s;
+        }
+      },
+      cone: {
+        aria: '圓錐',
+        body: function () {
+          var s = fillPoly([[160, 30], [102, 122], [218, 122]]);
+          s += edge([160, 30], [102, 122], false) + edge([160, 30], [218, 122], false);
+          s += '<path d="M102,122 A58,15 0 0 1 218,122" fill="none" class="geo-line"/>';
+          s += '<path d="M102,122 A58,15 0 0 0 218,122" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="5 4"/>';
+          return s;
+        }
+      },
+      triPyramid: {
+        aria: '三角錐',
+        body: function () {
+          var A = [100, 122], B = [220, 122], C = [160, 84], P = [160, 32];
+          var s = fillPoly([P, A, B]);
+          s += edge(P, A, false) + edge(P, B, false) + edge(A, B, false);
+          s += edge(P, C, false) + edge(A, C, true) + edge(B, C, true);
+          return s;
+        }
+      },
+      squarePyramid: {
+        aria: '四角錐',
+        body: function () {
+          var A = [92, 126], B = [228, 126], C = [196, 90], Dd = [124, 90], P = [160, 34];
+          var s = fillPoly([P, A, B]);
+          s += edge(P, A, false) + edge(P, B, false) + edge(P, C, false) + edge(P, Dd, false);
+          s += edge(A, B, false) + edge(B, C, false) + edge(C, Dd, true) + edge(Dd, A, true);
+          return s;
+        }
+      },
+      pentPyramid: {
+        aria: '五角錐',
+        body: function () {
+          var base = [[160, 56], [205.7, 87.4], [188.1, 139.2], [131.9, 139.2], [114.3, 87.4]];
+          var P = [160, 28];
+          var s = fillPoly([P, base[3], base[2]]);
+          for (var i = 0; i < 5; i++) s += edge(P, base[i], false);
+          s += edge(base[0], base[1], true) + edge(base[1], base[2], false) +
+            edge(base[2], base[3], false) + edge(base[3], base[4], false) + edge(base[4], base[0], true);
+          return s;
+        }
+      },
+      sphere: {
+        aria: '球',
+        body: function () {
+          var s = '<circle cx="160" cy="84" r="52" class="shape-fill"/>';
+          s += '<circle cx="160" cy="84" r="52" fill="none" class="geo-line"/>';
+          s += '<path d="M130,62 Q148,48 168,56" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.75"/>';
+          return s;
+        }
+      }
+    };
+
+    var sp = specs[id];
+    if (!sp) return '';
+    return wrap(sp.body(), sp.aria, 'q-diagram--solid');
+  }
+
   global.Diagrams = {
     topicIcon: topicIcon,
     feedbackIcon: feedbackIcon,
@@ -500,6 +616,7 @@
     sidesParallel: sidesParallel,
     parallelPairCount: parallelPairCount,
     SHAPE_NAMES: SHAPE_NAMES,
-    triangleSvg: triangleSvg
+    triangleSvg: triangleSvg,
+    solidSvg: solidSvg
   };
 })(typeof window !== 'undefined' ? window : globalThis);

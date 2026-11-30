@@ -10,13 +10,15 @@
     time24: { id: 'time24', name: '24小時報時制', icon: '24', gen: function (d) { return global.GenTime.generate(d); } },
     parallel: { id: 'parallel', name: '平行線', icon: '∥', gen: function (d) { return global.GenParallel.generate(d); } },
     para: { id: 'para', name: '平行四邊形', icon: '▱', gen: function (d) { return global.GenPara.generate(d); } },
-    triangle: { id: 'triangle', name: '三角形', icon: '△', gen: function (d) { return global.GenTriangle.generate(d); } }
+    triangle: { id: 'triangle', name: '三角形', icon: '△', gen: function (d) { return global.GenTriangle.generate(d); } },
+    solids: { id: 'solids', name: '立體圖形', icon: '⬢', gen: function (d) { return global.GenSolids.generate(d); } }
   };
 
   var TOPIC_ORDER = [
     'mul', 'div', 'brackets',
     'muladd', 'weight', 'time24',
-    'parallel', 'para', 'triangle'
+    'parallel', 'para', 'triangle',
+    'solids'
   ];
 
   function generateOne(topicId, diff) {

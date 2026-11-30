@@ -1,14 +1,14 @@
 /* 小三數學競技場 - 介面改良與引導卡片樣式 */
 
-/* 1. 主頁 9 課題整齊格線與選項並排 */
-.topic-grid--9 {
+/* 1. 主頁 10 課題整齊格線與選項並排 */
+.topic-grid--10 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.7rem;
 }
 
 @media (max-width: 600px) {
-  .topic-grid--9 {
+  .topic-grid--10 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
