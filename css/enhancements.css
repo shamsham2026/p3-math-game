@@ -165,6 +165,14 @@
 /* 立體圖形填色：黃色（其他圖形維持藍色） */
 .solid-fill { fill: rgba(253, 224, 71, 0.55); stroke: none; }
 
+/* 立體圖形出圖題：圖要夠大，小朋友先睇得清楚（單人／雙人／搶答） */
+.q-diagram.q-diagram--solid { max-width: 560px; }
+.q-diagram.q-diagram--solid svg { max-height: 230px; }
+.vs-qbody .q-diagram.q-diagram--solid { max-width: 340px; }
+.vs-qbody .q-diagram.q-diagram--solid svg { max-height: 150px; }
+.live-host-q .q-diagram.q-diagram--solid, .live-p-q .q-diagram.q-diagram--solid { max-width: 440px; }
+.live-host-q .q-diagram.q-diagram--solid svg, .live-p-q .q-diagram.q-diagram--solid svg { max-height: 190px; }
+
 /* ============ 搶答模式（Kahoot 式連線搶答） ============ */
 .btn.big { font-size: 1.15rem; padding: 0.8rem 1.6rem; }
 .live-host, .live-player { max-width: 720px; margin: 0 auto; padding: 1rem; }

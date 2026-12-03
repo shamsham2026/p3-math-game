@@ -15,12 +15,12 @@
 
   var SOLIDS = [
     { id: 'triPrism', name: '三角柱', group: 'prism', base: '三角形', desc: '上下兩個底面都係三角形，側面係 3 個長方形', pic: true },
-    { id: 'squarePrism', name: '四角柱', group: 'prism', base: '四邊形', desc: '上下兩個底面都係四邊形，側面係 4 個長方形', pic: false },
+    { id: 'squarePrism', name: '四角柱', group: 'prism', base: '四邊形', desc: '上下兩個底面都係四邊形，側面係 4 個長方形', pic: true },
     { id: 'pentPrism', name: '五角柱', group: 'prism', base: '五邊形', desc: '上下兩個底面都係五邊形，側面係 5 個長方形', pic: true },
     { id: 'hexPrism', name: '六角柱', group: 'prism', base: '六邊形', desc: '上下兩個底面都係六邊形，側面係 6 個長方形', pic: true },
     { id: 'cylinder', name: '圓柱', group: 'cylinder', base: '圓形', desc: '上下兩個底面都係圓形，側面係 1 個曲面', pic: true },
-    { id: 'cuboid', name: '長方體', group: 'prism', base: '長方形', desc: '6 個面都係長方形', pic: false },
-    { id: 'cube', name: '正方體', group: 'prism', base: '正方形', desc: '6 個面都係正方形', pic: false },
+    { id: 'cuboid', name: '長方體', group: 'prism', base: '長方形', desc: '6 個面都係長方形', pic: true },
+    { id: 'cube', name: '正方體', group: 'prism', base: '正方形', desc: '6 個面都係正方形', pic: true },
     { id: 'triPyramid', name: '三角錐', group: 'pyramid', base: '三角形', desc: '底面係三角形，側面係 3 個三角形', pic: true },
     { id: 'squarePyramid', name: '四角錐', group: 'pyramid', base: '四邊形', desc: '底面係四邊形，側面係 4 個三角形', pic: true },
     { id: 'pentPyramid', name: '五角錐', group: 'pyramid', base: '五邊形', desc: '底面係五邊形，側面係 5 個三角形', pic: true },
@@ -220,22 +220,19 @@
     );
   }
 
+  // 出圖認名為主：三個難度出圖題都約 70%，其餘文字題做少數變化。
   function genEasy() {
-    return U.randInt(1, 2) === 1 ? genPicture(false) : genDescribe(false);
+    return U.randInt(1, 10) <= 7 ? genPicture(false) : genDescribe(false);
   }
 
   function genNormal() {
-    var kind = U.randInt(1, 3);
-    if (kind === 1) return genPicture(true);
-    if (kind === 2) return genDescribe(true);
-    return genClassify();
+    if (U.randInt(1, 10) <= 7) return genPicture(true);
+    return U.randInt(1, 2) === 1 ? genDescribe(true) : genClassify();
   }
 
   function genHard() {
-    var kind = U.randInt(1, 3);
-    if (kind === 1) return genPicture(true);
-    if (kind === 2) return genWhichDesc();
-    return genFact();
+    if (U.randInt(1, 10) <= 7) return genPicture(true);
+    return U.randInt(1, 2) === 1 ? genWhichDesc() : genFact();
   }
 
   function generate(diff) {
