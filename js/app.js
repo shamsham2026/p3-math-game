@@ -378,11 +378,11 @@
     wrap.innerHTML =
       '<p class="frac-answer-hint">輸入約簡分數（可選整數）</p>' +
       '<div class="frac-answer" role="group" aria-label="分數答案">' +
-      '<input type="text" inputmode="numeric" class="frac-whole-input" id="' + prefix + 'frac-whole" placeholder="整" aria-label="整數" autocomplete="off"/>' +
+      '<input type="text" inputmode="none" class="frac-whole-input" id="' + prefix + 'frac-whole" placeholder="整" aria-label="整數" autocomplete="off"/>' +
       '<span class="frac-answer-stack">' +
-      '<input type="text" inputmode="numeric" class="frac-part-input" id="' + prefix + 'frac-num" placeholder="分子" aria-label="分子" autocomplete="off"/>' +
+      '<input type="text" inputmode="none" class="frac-part-input" id="' + prefix + 'frac-num" placeholder="分子" aria-label="分子" autocomplete="off"/>' +
       '<span class="frac-answer-bar" aria-hidden="true"></span>' +
-      '<input type="text" inputmode="numeric" class="frac-part-input" id="' + prefix + 'frac-den" placeholder="分母" aria-label="分母" autocomplete="off"/>' +
+      '<input type="text" inputmode="none" class="frac-part-input" id="' + prefix + 'frac-den" placeholder="分母" aria-label="分母" autocomplete="off"/>' +
       '</span></div>';
     var btn = document.createElement('button');
     btn.className = 'btn btn-primary btn-submit-lg';
@@ -410,7 +410,6 @@
         if (!active) active = document.getElementById(prefix + 'frac-num');
         if (k === '⌫') active.value = active.value.slice(0, -1);
         else active.value += k;
-        active.focus();
       });
       pad.appendChild(b);
     });
@@ -429,7 +428,7 @@
     input.className = 'answer-input';
     input.id = id;
     input.type = 'text';
-    input.inputMode = textMode ? 'text' : 'numeric';
+    input.inputMode = textMode ? 'text' : 'none';
     input.autocomplete = 'off';
     input.placeholder = opts.placeholder || '輸入答案';
     input.setAttribute('aria-label', '答案');
@@ -457,7 +456,6 @@
           SFX.click();
           if (k === '⌫') input.value = input.value.slice(0, -1);
           else input.value += k;
-          input.focus();
         });
         pad.appendChild(b);
       });
@@ -484,7 +482,7 @@
       box.innerHTML = '<span>' + f.label + '</span>';
       var input = document.createElement('input');
       input.type = 'text';
-      input.inputMode = 'numeric';
+      input.inputMode = 'none';
       input.autocomplete = 'off';
       input.id = prefix + f.key;
       input.placeholder = f.placeholder || f.label;
@@ -533,7 +531,6 @@
         if (!active) active = document.getElementById(prefix + fields[0].key);
         if (k === '⌫') active.value = active.value.slice(0, -1);
         else active.value += k;
-        active.focus();
       });
       pad.appendChild(b);
     });
@@ -715,7 +712,7 @@
         box.classList.add('guide-card--done');
         setAnswerAreaEnabled(true);
         var inp = $('#answer-input');
-        if (inp) { inp.value = ''; inp.focus(); }
+        if (inp) { inp.value = ''; }
       });
       $('#btn-guide-skip').addEventListener('click', function () {
         SFX.click();
@@ -736,7 +733,7 @@
     } else {
       bodyHtml +=
         '<div class="guide-card__input-row">' +
-        '<input type="text" inputmode="numeric" class="answer-input guide-input" id="guide-step-input" placeholder="先輸入這一步" autocomplete="off"/>' +
+        '<input type="text" inputmode="none" class="answer-input guide-input" id="guide-step-input" placeholder="先輸入這一步" autocomplete="off"/>' +
         '<button type="button" class="btn btn-primary" id="btn-guide-check">檢查這一步</button>' +
         '</div>';
     }
@@ -774,7 +771,7 @@
       }
       setAnswerAreaEnabled(true);
       var inp = $('#answer-input');
-      if (inp) { inp.value = ''; inp.focus(); }
+      if (inp) { inp.value = ''; }
     }
 
     if (g.stepType === 'mc') {
@@ -818,7 +815,25 @@
       stepInp.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') checkStep();
       });
-      setTimeout(function () { stepInp.focus(); }, 60);
+      // 小芽引導步驟輸入都用自家數字鍵盤，唔彈系統鍵盤
+      var guidePad = document.createElement('div');
+      guidePad.className = 'numpad show';
+      ['7','8','9','4','5','6','1','2','3','.','0','⌫'].forEach(function (k) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = k;
+        if (k === '0') b.className = 'wide';
+        b.addEventListener('click', function () {
+          SFX.click();
+          if (stepInp.disabled) return;
+          if (k === '⌫') stepInp.value = stepInp.value.slice(0, -1);
+          else stepInp.value += k;
+        });
+        guidePad.appendChild(b);
+      });
+      var guideRes = $('#guide-step-result');
+      if (guideRes && guideRes.parentNode) guideRes.parentNode.insertBefore(guidePad, guideRes);
+      else box.appendChild(guidePad);
     }
 
     $('#btn-guide-explain').addEventListener('click', function () {
@@ -978,8 +993,6 @@
         btnEl.classList.add('wrong');
         setTimeout(function () { btnEl.classList.remove('wrong'); }, 550);
       }
-      var inp = $('#answer-input');
-      if (inp) { inp.select(); inp.focus(); }
       updateHud();
       return;
     }
