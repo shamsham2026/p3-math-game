@@ -46,9 +46,11 @@
     return isColumn(s) ? '柱體' : (isConeFam(s) ? '錐體' : '兩者都唔係');
   }
 
-  function nameChoices(correct, distractSpecs) {
-    var list = distractSpecs.map(function (s) { return { value: s.name, label: s.name }; });
-    list.push({ value: correct.name, label: correct.name });
+  function nameChoices(correct, distractSpecs, withPics) {
+    var list = distractSpecs.map(function (s) {
+      return { value: s.name, label: s.name, labelHtml: withPics ? D.solidCard(s.id, s.name) : undefined };
+    });
+    list.push({ value: correct.name, label: correct.name, labelHtml: withPics ? D.solidCard(correct.id, correct.name) : undefined });
     return list;
   }
 
@@ -127,7 +129,8 @@
     var distract = chooseDistractors(spec, 3, sameHeavy);
     return GH.choiceQ(
       'solids',
-      GH.lead('以下描述的是哪一個立體圖形？') + GH.word(spec.desc),
+      GH.lead('以下描述的是哪一個立體圖形？') + GH.word(spec.desc) +
+        D.solidSvg(spec.id),
       spec.name,
       nameChoices(spec, distract),
       { guide: familyGuide(spec), meta: { unit: '3S3', kind: 'describe' } }
@@ -159,8 +162,8 @@
       'solids',
       GH.lead(prompt),
       correct.name,
-      nameChoices(correct, distract),
-      { guide: familyGuide(correct), meta: { unit: '3S3', kind: 'classify' } }
+      nameChoices(correct, distract, true),
+      { guide: familyGuide(correct), choiceLayout: 'shapes', meta: { unit: '3S3', kind: 'classify' } }
     );
   }
 
@@ -175,7 +178,8 @@
     choices.push({ value: spec.desc, label: spec.desc });
     return GH.choiceQ(
       'solids',
-      GH.lead('「' + spec.name + '」嘅特徵係點？揀一個正確嘅描述。'),
+      GH.lead('「' + spec.name + '」嘅特徵係點？揀一個正確嘅描述。') +
+        D.solidSvg(spec.id),
       spec.desc,
       choices,
       { guide: familyGuide(spec), meta: { unit: '3S3', kind: 'whichdesc' } }
@@ -183,25 +187,26 @@
   }
 
   var TF_POOL = [
-    { q: '圓柱是柱體。', ans: true, explain: '柱體包括角柱和圓柱，所以圓柱是柱體。' },
-    { q: '圓錐是角柱。', ans: false, explain: '圓錐是錐體，不是角柱；角柱的側面是長方形，圓錐的側面是曲面。' },
-    { q: '長方體是角柱。', ans: true, explain: '長方體的上下底面是長方形（四邊形），側面是長方形，所以它是四角柱的一種，也就是角柱。' },
-    { q: '正方體是角柱。', ans: true, explain: '正方體的 6 個面都是正方形，上下底面相同，所以它也是角柱的一種。' },
-    { q: '球是錐體。', ans: false, explain: '球既不是柱體，也不是錐體；它整個都是曲面。' },
-    { q: '三角錐是錐體。', ans: true, explain: '錐體包括角錐和圓錐，三角錐是角錐的一種。' },
-    { q: '角柱的上下兩個底面形狀相同。', ans: true, explain: '角柱的兩個底面形狀和大小都相同。' },
-    { q: '圓錐有兩個圓形嘅底面。', ans: false, explain: '圓錐只有 1 個圓形嘅底面，另一個面是曲面。' },
-    { q: '所有角錐的側面都是三角形。', ans: true, explain: '角錐的側面一定是三角形，底面才是多邊形。' },
-    { q: '五角柱的側面都是長方形。', ans: true, explain: '五角柱有 5 個長方形嘅側面，上下底面是五邊形。' },
-    { q: '三角柱有兩個三角形嘅底面。', ans: true, explain: '三角柱的上下兩個底面都是三角形。' },
-    { q: '球有一個平面。', ans: false, explain: '球整個都是曲面，沒有任何平面。' }
+    { q: '圓柱是柱體。', ans: true, pic: 'cylinder', explain: '柱體包括角柱和圓柱，所以圓柱是柱體。' },
+    { q: '圓錐是角柱。', ans: false, pic: 'cone', explain: '圓錐是錐體，不是角柱；角柱的側面是長方形，圓錐的側面是曲面。' },
+    { q: '長方體是角柱。', ans: true, pic: 'cuboid', explain: '長方體的上下底面是長方形（四邊形），側面是長方形，所以它是四角柱的一種，也就是角柱。' },
+    { q: '正方體是角柱。', ans: true, pic: 'cube', explain: '正方體的 6 個面都是正方形，上下底面相同，所以它也是角柱的一種。' },
+    { q: '球是錐體。', ans: false, pic: 'sphere', explain: '球既不是柱體，也不是錐體；它整個都是曲面。' },
+    { q: '三角錐是錐體。', ans: true, pic: 'triPyramid', explain: '錐體包括角錐和圓錐，三角錐是角錐的一種。' },
+    { q: '角柱的上下兩個底面形狀相同。', ans: true, pic: 'triPrism', explain: '角柱的兩個底面形狀和大小都相同。' },
+    { q: '圓錐有兩個圓形嘅底面。', ans: false, pic: 'cone', explain: '圓錐只有 1 個圓形嘅底面，另一個面是曲面。' },
+    { q: '所有角錐的側面都是三角形。', ans: true, pic: 'squarePyramid', explain: '角錐的側面一定是三角形，底面才是多邊形。' },
+    { q: '五角柱的側面都是長方形。', ans: true, pic: 'pentPrism', explain: '五角柱有 5 個長方形嘅側面，上下底面是五邊形。' },
+    { q: '三角柱有兩個三角形嘅底面。', ans: true, pic: 'triPrism', explain: '三角柱的上下兩個底面都是三角形。' },
+    { q: '球有一個平面。', ans: false, pic: 'sphere', explain: '球整個都是曲面，沒有任何平面。' }
   ];
 
   function genFact() {
     var item = U.pick(TF_POOL);
     return GH.tfQ(
       'solids',
-      GH.lead('判斷以下關於立體圖形的說法是否正確：') + GH.word(item.q),
+      GH.lead('判斷以下關於立體圖形的說法是否正確：') + GH.word(item.q) +
+        D.solidSvg(item.pic),
       item.ans,
       {
         guide: {

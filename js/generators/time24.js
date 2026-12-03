@@ -75,7 +75,7 @@
     var info = from24(c.h, c.m);
     var spoken = info.label;
     var clock = '';
-    if (c.h !== 24 && U.randInt(0, 1) === 0) {
+    if (c.h !== 24) {
       clock = '<div class="clock-block"><span class="clock-badge">' + GH.esc(info.period === '結束' ? '午夜' : info.period) + '</span>' +
         D.analogClock(c.h === 24 ? 0 : c.h, c.m) + '</div>';
     }
@@ -87,20 +87,22 @@
 
   function genPadMc(diff) {
     var samples = [
-      { say: '上午 9 時 5 分', ok: '09:05', bad: ['9:5', '9:05', '21:05'] },
-      { say: '下午 6 時 30 分', ok: '18:30', bad: ['6:30', '06:30', '18:3'] },
-      { say: '午夜', ok: '00:00', bad: ['12:00', '24:00', '12:30'] },
-      { say: '一天結束', ok: '24:00', bad: ['00:00', '12:00', '24:30'] },
-      { say: '正午', ok: '12:00', bad: ['00:00', '24:00', '12:12'] },
-      { say: '上午 12 時 26 分', ok: '00:26', bad: ['12:26', '12:00', '00:00'] },
-      { say: '下午 12 時 30 分', ok: '12:30', bad: ['00:30', '24:30', '13:30'] }
+      { say: '上午 9 時 5 分', ok: '09:05', bad: ['9:5', '9:05', '21:05'], h: 9, m: 5, digital: false },
+      { say: '下午 6 時 30 分', ok: '18:30', bad: ['6:30', '06:30', '18:3'], h: 18, m: 30, digital: false },
+      { say: '午夜', ok: '00:00', bad: ['12:00', '24:00', '12:30'], h: 0, m: 0, digital: true },
+      { say: '一天結束', ok: '24:00', bad: ['00:00', '12:00', '24:30'], h: 24, m: 0, digital: true },
+      { say: '正午', ok: '12:00', bad: ['00:00', '24:00', '12:12'], h: 12, m: 0, digital: true },
+      { say: '上午 12 時 26 分', ok: '00:26', bad: ['12:26', '12:00', '00:00'], h: 0, m: 26, digital: false },
+      { say: '下午 12 時 30 分', ok: '12:30', bad: ['00:30', '24:30', '13:30'], h: 12, m: 30, digital: false }
     ];
     if (diff === 'easy') samples = samples.slice(0, 5);
     var s = U.pick(samples);
     var choices = [{ value: s.ok, label: s.ok }].concat(s.bad.map(function (b) {
       return { value: b, label: b };
     }));
+    var pic = s.digital ? D.digitalFace(s.h, s.m) : D.analogClock(s.h, s.m);
     var prompt = GH.lead('「' + s.say + '」用 24 小時報時制、並補零，應寫成哪一個？') +
+      pic +
       GH.hint('寫足四個數字，中間加冒號，例如格式 07:40。');
     return GH.choiceQ('time24', prompt, s.ok, choices, {
       answerHtml: D.timeDigital(s.ok === '24:00' ? 24 : Number(s.ok.slice(0, 2)), Number(s.ok.slice(3))),
@@ -177,6 +179,7 @@
         { value: 'both', label: '同時表示時和分' }
       ];
       var prompt = GH.lead('24 小時報時制 ' + U.timeText(c.h, c.m) + '，左邊的「' + U.pad2(c.h) + '」表示甚麼？') +
+        D.analogClock(c.h, c.m) +
         D.timeStack(c.h, c.m);
       return GH.choiceQ('time24', prompt, 'h', choices, {
         answerHtml: GH.esc('時（' + c.h + ' 時）'),
@@ -220,6 +223,8 @@
     var prompt = GH.lead('邊個時間較早？') +
       GH.expr('甲：' + D.timeDigital(a.h, a.m)) +
       GH.expr('乙：' + GH.esc(labB)) +
+      '<div class="pic-pair"><div><p class="q-hint">甲</p>' + D.analogClock(a.h, a.m) + '</div>' +
+      '<div><p class="q-hint">乙</p>' + D.analogClock(b.h, b.m) + '</div></div>' +
       GH.hint('只比較先後，不用計算相隔多久。');
     return GH.choiceQ('time24', prompt, ans, [
       { value: 'a', label: words.a },
@@ -233,16 +238,17 @@
 
   function genFacts() {
     var items = [
-      { p: '一天開始的時間，24 小時報時制寫成 00:00。', ok: true },
-      { p: '一天結束的時間，24 小時報時制寫成 24:00。', ok: true },
-      { p: '正午是 12:00。', ok: true },
-      { p: '午夜只可以寫成 12:00。', ok: false },
-      { p: '下午 3 時是 15:00。', ok: true },
-      { p: '上午 7 時 15 分是 19:15。', ok: false },
-      { p: '24 小時報時制左邊兩個數字表示「時」，右邊兩個數字表示「分」。', ok: true }
+      { p: '一天開始的時間，24 小時報時制寫成 00:00。', ok: true, pic: { kind: 'digital', h: 0, m: 0 } },
+      { p: '一天結束的時間，24 小時報時制寫成 24:00。', ok: true, pic: { kind: 'digital', h: 24, m: 0 } },
+      { p: '正午是 12:00。', ok: true, pic: { kind: 'analog', h: 12, m: 0 } },
+      { p: '午夜只可以寫成 12:00。', ok: false, pic: { kind: 'digital', h: 0, m: 0 } },
+      { p: '下午 3 時是 15:00。', ok: true, pic: { kind: 'analog', h: 15, m: 0 } },
+      { p: '上午 7 時 15 分是 19:15。', ok: false, pic: { kind: 'analog', h: 7, m: 15 } },
+      { p: '24 小時報時制左邊兩個數字表示「時」，右邊兩個數字表示「分」。', ok: true, pic: { kind: 'digital', h: 7, m: 15 } }
     ];
     var it = U.pick(items);
-    var prompt = GH.lead('判斷：' + it.p);
+    var pic = it.pic.kind === 'digital' ? D.digitalFace(it.pic.h, it.pic.m) : D.analogClock(it.pic.h, it.pic.m);
+    var prompt = GH.lead('判斷：' + it.p) + pic;
     return GH.tfQ('time24', prompt, it.ok, { meta: { unit: '3M4', kind: 'fact' } });
   }
 

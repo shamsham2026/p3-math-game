@@ -488,7 +488,8 @@
    * 3S3 立體圖形 SVG：三角柱、四角柱、五角柱、六角柱、長方體、正方體、
    * 圓柱、圓錐、三角錐、四角錐、五角錐、球（簡單斜投影，隱藏邊用虛線）。
    */
-  function solidSvg(id) {
+  function solidSvg(id, opts) {
+    opts = opts || {};
     function ptsStr(pts) { return pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' '); }
     function edge(a, b, hidden) {
       if (hidden) return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>';
@@ -613,7 +614,41 @@
 
     var sp = specs[id];
     if (!sp) return '';
+    if (opts.mini) {
+      // 選項卡用：同一幅圖，裁走多餘白邊，配合 .shape-svg 尺寸。
+      return '<svg class="shape-svg" viewBox="70 18 210 144" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(sp.aria) + '">' + sp.body() + '</svg>';
+    }
     return wrap(sp.body(), sp.aria, 'q-diagram--solid');
+  }
+
+  function solidCard(id, caption) {
+    return '<span class="shape-card">' + solidSvg(id, { mini: true }) +
+      (caption ? '<span class="shape-card__name">' + esc(caption) + '</span>' : '') + '</span>';
+  }
+
+  /**
+   * 3S2 木棒圖：每組三支木棒，上面一列係兩條短邊加埋，
+   * 下面一列係最長邊；上面短過下面，就拼唔成三角形。
+   * sets: [{ label: '3、4、8 cm', a: 3, b: 4, c: 8 }, ...]
+   */
+  function stickCompare(sets) {
+    var x0 = 82, sc = 15, y0 = 30, rowH = 46;
+    var h = y0 + sets.length * rowH + 6;
+    var svg = '<rect x="8" y="6" width="10" height="10" fill="#0284c7"/>' +
+      '<text x="22" y="15" style="font-size:11px;font-weight:700;fill:#0f2942">兩條短邊加埋</text>' +
+      '<rect x="148" y="6" width="10" height="10" fill="#059669"/>' +
+      '<text x="162" y="15" style="font-size:11px;font-weight:700;fill:#0f2942">最長邊</text>';
+    sets.forEach(function (s, i) {
+      var y = y0 + i * rowH;
+      svg += '<text x="8" y="' + (y + 22) + '" class="geo-dim-text" style="font-size:12px">' + esc(s.label) + '</text>';
+      svg += '<rect x="' + x0 + '" y="' + y + '" width="' + (s.a * sc) + '" height="11" fill="#0284c7"/>' +
+        '<rect x="' + (x0 + s.a * sc) + '" y="' + y + '" width="' + (s.b * sc) + '" height="11" fill="#f59e0b"/>' +
+        '<text x="' + (x0 + (s.a + s.b) * sc + 6) + '" y="' + (y + 10) + '" style="font-size:11px;font-weight:700;fill:#0f2942">' + (s.a + s.b) + ' cm</text>';
+      svg += '<rect x="' + x0 + '" y="' + (y + 17) + '" width="' + (s.c * sc) + '" height="11" fill="#059669"/>' +
+        '<text x="' + (x0 + s.c * sc + 6) + '" y="' + (y + 27) + '" style="font-size:11px;font-weight:700;fill:#0f2942">' + s.c + ' cm</text>';
+    });
+    return '<div class="q-diagram q-diagram--sticks">' +
+      '<svg viewBox="0 0 320 ' + h + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="木棒長度比較圖">' + svg + '</svg></div>';
   }
 
   global.Diagrams = {
@@ -639,6 +674,8 @@
     parallelPairCount: parallelPairCount,
     SHAPE_NAMES: SHAPE_NAMES,
     triangleSvg: triangleSvg,
-    solidSvg: solidSvg
+    solidSvg: solidSvg,
+    solidCard: solidCard,
+    stickCompare: stickCompare
   };
 })(typeof window !== 'undefined' ? window : globalThis);

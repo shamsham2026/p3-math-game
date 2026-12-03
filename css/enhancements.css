@@ -219,3 +219,7 @@
   .live-room-code { font-size: 2rem; }
   .live-host-choices, .live-p-choices { grid-template-columns: 1fr; }
 }
+
+/* 圖形與空間／度量：木棒比較圖較高，唔好畀通用 150px 壓扁。 */
+.q-diagram--sticks svg { max-height: 230px; }
+.vs-qbody .q-diagram--sticks svg { max-height: 170px; }

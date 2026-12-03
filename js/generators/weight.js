@@ -75,7 +75,8 @@
 
   function genUnit() {
     var o = U.pick(OBJECTS);
-    var prompt = GH.lead('記錄「' + o.name + '」的重量，用哪個單位較適合？');
+    var prompt = GH.lead('記錄「' + o.name + '」的重量，用哪個單位較適合？') +
+      D.balance(o.name, '？', 'ask');
     return GH.choiceQ('weight', prompt, o.unit, [
       { value: 'g', label: '克（g）' },
       { value: 'kg', label: '公斤（kg）' }
@@ -91,6 +92,7 @@
       return { value: s, label: s };
     }));
     var prompt = GH.lead(o.name + '的重量，哪個較合理？') +
+      D.balance(o.name, '1 公斤', 'ask') +
       GH.hint('克用來記較輕的物件，公斤用來記較重的物件。');
     return GH.choiceQ('weight', prompt, o.sensible, choices, {
       meta: { unit: '3M5', kind: 'sensible' }

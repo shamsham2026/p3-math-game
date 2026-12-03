@@ -68,6 +68,7 @@
   function genNormal() {
     var U = global.U;
     var GH = global.GH;
+    var D = global.Diagrams;
     if (U.randInt(1, 3) <= 2) {
       return makeIdentifyQuestion(true);
     }
@@ -85,7 +86,8 @@
     });
     return GH.choiceQ(
       'triangle',
-      GH.lead('以下描述的是哪一種三角形？') + GH.word(descMap[spec.id]),
+      GH.lead('以下描述的是哪一種三角形？') + GH.word(descMap[spec.id]) +
+        D.triangleSvg(spec.id, { rotate: 0, showMarks: true }),
       spec.name,
       choices.slice(0, 4).some(function (x) { return x.value === spec.name; })
         ? choices.slice(0, 4)
@@ -97,6 +99,7 @@
   function genHard() {
     var U = global.U;
     var GH = global.GH;
+    var D = global.Diagrams;
     var kind = U.randInt(1, 3);
 
     if (kind === 1) {
@@ -109,28 +112,33 @@
         {
           q: '所有「等邊三角形」都屬於「等腰三角形」的一種。',
           ans: true,
+          pic: 'equilateral', rot: 0,
           explain: '等邊三角形有 3 條邊相等，因此一定滿足「至少有兩條邊相等」，所以它也是等腰三角形。'
         },
         {
           q: '「等腰直角三角形」既是等腰三角形，也是直角三角形。',
           ans: true,
+          pic: 'iso_right', rot: 0,
           explain: '等腰直角三角形同時擁有「兩條邊相等」及「一個直角」兩個特徵，所以同時屬於兩者。'
         },
         {
           q: '所有「等腰三角形」都是「等邊三角形」。',
           ans: false,
+          pic: 'isosceles', rot: 0,
           explain: '等腰三角形只需要有兩條邊相等，第三條邊可以不同長度，所以不一定全部都是等邊三角形。'
         },
         {
           q: '把一個直角三角形旋轉倒轉擺放後，它就不再是直角三角形。',
           ans: false,
+          pic: 'right', rot: 180,
           explain: '三角形的種類不會因為擺放方向改變而改變，直角依然是直角。'
         }
       ];
       var item = U.pick(relPool);
       return GH.tfQ(
         'triangle',
-        GH.lead('判斷以下關於三角形的說法是否正確：') + GH.word(item.q),
+        GH.lead('判斷以下關於三角形的說法是否正確：') + GH.word(item.q) +
+          D.triangleSvg(item.pic, { rotate: item.rot, showMarks: true }),
         item.ans,
         {
           guide: {
@@ -150,9 +158,9 @@
 
     // 三角形任意兩邊之和大於第三邊
     var goodSets = [
-      '4 cm、5 cm、6 cm',
-      '5 cm、5 cm、8 cm',
-      '6 cm、7 cm、10 cm'
+      { label: '4 cm、5 cm、6 cm', a: 4, b: 5, c: 6 },
+      { label: '5 cm、5 cm、8 cm', a: 5, b: 5, c: 8 },
+      { label: '6 cm、7 cm、10 cm', a: 6, b: 7, c: 10 }
     ];
     var badSets = [
       { label: '3 cm、4 cm、8 cm', a: 3, b: 4, c: 8 },
@@ -162,14 +170,17 @@
     var bad = U.pick(badSets);
     var opts = [
       { value: bad.label, label: bad.label },
-      { value: goodSets[0], label: goodSets[0] },
-      { value: goodSets[1], label: goodSets[1] },
-      { value: goodSets[2], label: goodSets[2] }
+      { value: goodSets[0].label, label: goodSets[0].label },
+      { value: goodSets[1].label, label: goodSets[1].label },
+      { value: goodSets[2].label, label: goodSets[2].label }
     ];
+    // 四組木棒一齊畫出嚟比較：上面係兩條短邊加埋，下面係最長邊。
+    var stickSets = U.shuffle([bad].concat(goodSets));
 
     return GH.choiceQ(
       'triangle',
-      GH.lead('以下哪一組木棒的長度<strong>不能</strong>拼成一個三角形？'),
+      GH.lead('以下哪一組木棒的長度<strong>不能</strong>拼成一個三角形？') +
+        D.stickCompare(stickSets),
       bad.label,
       opts,
       {
