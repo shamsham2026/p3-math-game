@@ -707,6 +707,8 @@
       }
 
       setAnswerAreaEnabled(false);
+      // 引導卡自己嘅掣唔可以跟住主答題區一齊 disable（上面嗰句會連佢哋一齊閂）
+      $$('#guide-box button').forEach(function (el) { el.disabled = false; });
       $('#btn-guide-retry').addEventListener('click', function () {
         SFX.click();
         box.classList.add('guide-card--done');
@@ -835,6 +837,9 @@
       if (guideRes && guideRes.parentNode) guideRes.parentNode.insertBefore(guidePad, guideRes);
       else box.appendChild(guidePad);
     }
+
+    // 引導卡自己嘅掣唔可以跟住主答題區一齊 disable（setAnswerAreaEnabled(false) 會連佢哋一齊閂）
+    $$('#guide-box button, #guide-box input').forEach(function (el) { el.disabled = false; });
 
     $('#btn-guide-explain').addEventListener('click', function () {
       SFX.click();
