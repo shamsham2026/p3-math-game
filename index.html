@@ -11,7 +11,7 @@
   <meta name="format-detection" content="telephone=no" />
   <meta name="description" content="香港小三數學競技場——乘法、除法、圓括號、乘加乘減、重量、24小時報時制、平行線、平行四邊形、三角形；隨機出題、限時計分、雙人對賽。" />
   <title>小三數學競技場</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=2" />
   <link rel="stylesheet" href="css/enhancements.css?v=3" />
 </head>
 <body class="ipad-ready">
@@ -67,7 +67,6 @@
 
         <div class="row actions">
           <button type="button" class="btn btn-primary" id="btn-start">開始遊戲 ▶</button>
-          <button type="button" class="btn btn-ghost" id="btn-heat">乘法表熱力圖</button>
           <button type="button" class="btn btn-ghost" id="btn-join-live">加入搶答</button>
         </div>
       </div>
@@ -112,21 +111,6 @@
       </div>
     </section>
 
-    <section id="screen-heat" class="screen" aria-label="乘法表熱力圖">
-      <header class="header">
-        <div class="logo">
-          <div class="logo-badge" aria-hidden="true">×</div>
-          <div>
-            <h1 style="font-size:1.1rem">乘法表熱力圖</h1>
-            <p>1 至 9。灰未做、紅錯多、黃對但慢、綠熟、藍極快。</p>
-          </div>
-        </div>
-        <button type="button" class="icon-btn" id="btn-heat-back">返回</button>
-      </header>
-      <div class="card">
-        <div id="heat-grid" class="heat-grid" role="grid" aria-label="乘法表 1 至 9"></div>
-      </div>
-    </section>
 
     <section id="screen-play" class="screen" aria-label="遊戲中">
       <div id="solo-play" class="solo-play">
@@ -320,7 +304,7 @@
       </div>
     </section>
 
-  <script src="js/storage.js"></script>
+  <script src="js/storage.js?v=2"></script>
   <script src="js/diagrams.js?v=2"></script>
   <script src="js/adventure.js"></script>
   <script src="js/scratchpad.js"></script>
@@ -336,12 +320,12 @@
   <script src="js/generators/triangle.js"></script>
   <script src="js/generators/solids.js?v=2"></script>
   <script src="js/generators/index.js?v=2"></script>
-  <script src="js/game.js"></script>
+  <script src="js/game.js?v=2"></script>
   <script src="js/qrcode.js"></script>
   <script src="js/mqtt.min.js"></script>
   <script src="js/ntfy-bus.js"></script>
   <script src="js/cf-bus.js?v=1"></script>
   <script src="js/live.js?v=3"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

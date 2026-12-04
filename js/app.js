@@ -1246,23 +1246,6 @@
     return html;
   }
 
-  function renderHeat() {
-    var yard = Game.targetSeconds('mul', 'normal');
-    var html = '<div class="heat-corner">×</div>';
-    var b;
-    for (b = 1; b <= 9; b++) html += '<div class="heat-head">' + b + '</div>';
-    for (var a = 1; a <= 9; a++) {
-      html += '<div class="heat-head">' + a + '</div>';
-      for (b = 1; b <= 9; b++) {
-        var stat = Store.heatStat(a + 'x' + b);
-        var tone = Game.heatTone(stat, yard);
-        var name = a + '×' + b;
-        html += '<div class="heat-cell tone-' + tone + '" role="gridcell" title="' + name + ' ' + tone + '">' + name + '</div>';
-      }
-    }
-    $('#heat-grid').innerHTML = html;
-  }
-
   function bind() {
     $$('[data-topic]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1374,15 +1357,6 @@
     $('#btn-brief-reveal').addEventListener('click', function () {
       SFX.click();
       revealBriefAnswer();
-    });
-    $('#btn-heat').addEventListener('click', function () {
-      SFX.click();
-      renderHeat();
-      showScreen('screen-heat');
-    });
-    $('#btn-heat-back').addEventListener('click', function () {
-      SFX.click();
-      initHome();
     });
     $('#btn-mute').addEventListener('click', function () {
       var m = !SFX.isMuted();

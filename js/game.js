@@ -433,20 +433,6 @@
     return pct;
   }
 
-  function heatTone(stat, targetSec) {
-    if (!stat || !stat.attempts) return 'none';
-    var wrong = stat.attempts - stat.correct;
-    if (wrong > stat.correct) return 'bad';
-    var avgSec = (stat.sumTimeMs / stat.attempts) / 1000;
-    var yard = targetSec || 8;
-    var fastRatio = stat.fastCorrect / Math.max(stat.correct, 1);
-    if (stat.correct > 0 && stat.fastCorrect === stat.correct && stat.attempts >= 2 && avgSec <= yard * 0.6) {
-      return 'blazing';
-    }
-    if (fastRatio >= 0.5 && avgSec <= yard) return 'good';
-    return 'slow';
-  }
-
   function masteryBand(pct) {
     if (pct == null) return { id: 'none', label: '未做' };
     if (pct < 40) return { id: 'new', label: '未熟' };
@@ -517,7 +503,6 @@
     targetSeconds: targetSeconds,
     targetMs: targetMs,
     masteryPct: masteryPct,
-    heatTone: heatTone,
     masteryBand: masteryBand,
     tablePairs: tablePairs,
     formatSeconds: formatSeconds,

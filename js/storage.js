@@ -16,8 +16,7 @@
       lastSession: null,
       settings: { muted: false, difficulty: 'normal', questionsPerRound: 10, secondsPerRound: 180 },
       history: [],
-      mastery: {},
-      mulHeat: {}
+      mastery: {}
     };
   }
 
@@ -42,8 +41,7 @@
         settings: Object.assign(d.settings, data.settings || {}),
         bestScores: Object.assign({}, d.bestScores, data.bestScores || {}),
         bestAccuracy: Object.assign({}, d.bestAccuracy, data.bestAccuracy || {}),
-        mastery: Object.assign({}, d.mastery, data.mastery || {}),
-        mulHeat: Object.assign({}, d.mulHeat, data.mulHeat || {})
+        mastery: Object.assign({}, d.mastery, data.mastery || {})
       });
       // 舊版預設 120 秒係寫死嘅出廠值，冇得畀用家自己揀，舊機一律跟新預設 180 秒。
       if (merged.settings.secondsPerRound === 120) merged.settings.secondsPerRound = 180;
@@ -104,29 +102,12 @@
     } : emptyStat();
   }
 
-  function heatStat(key) {
-    var data = load();
-    var stat = data.mulHeat[key];
-    return stat ? {
-      attempts: stat.attempts || 0,
-      correct: stat.correct || 0,
-      fastCorrect: stat.fastCorrect || 0,
-      sumTimeMs: stat.sumTimeMs || 0
-    } : emptyStat();
-  }
-
-  /** events: [{ ok, fast, ms, pairs:[[a,b]] }] for one topic */
+  /** events: [{ ok, fast, ms }] for one topic */
   function recordAnswers(topic, events) {
     return update(function (data) {
       if (!data.mastery[topic]) data.mastery[topic] = emptyStat();
       (events || []).forEach(function (ev) {
         addStat(data.mastery[topic], ev);
-        (ev.pairs || []).forEach(function (pair) {
-          if (!pair || pair.length < 2) return;
-          var key = pair[0] + 'x' + pair[1];
-          if (!data.mulHeat[key]) data.mulHeat[key] = emptyStat();
-          addStat(data.mulHeat[key], ev);
-        });
       });
     });
   }
@@ -138,7 +119,6 @@
     recordSession: recordSession,
     recordAnswers: recordAnswers,
     topicStat: topicStat,
-    heatStat: heatStat,
     emptyStat: emptyStat,
     KEY: KEY
   };
