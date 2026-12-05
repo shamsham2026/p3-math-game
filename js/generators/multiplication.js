@@ -171,7 +171,10 @@
     var s = U.pick(stories);
     var factors = [n, m];
     GH.assertMulFactors(factors);
-    return mulFinish(factors, GH.word(s.t), { unitText: s.u, placeholder: '輸入答案' });
+    var bar = m <= 9 ? D.barModel(
+      Array.from({ length: m }, function () { return { label: String(n), value: n }; }),
+      { title: '每份 ' + n + '，一共有 ' + m + ' 份', totalLabel: '一共多少' + s.u + '？' }) : '';
+    return mulFinish(factors, GH.word(s.t) + bar, { unitText: s.u, placeholder: '輸入答案' });
   }
 
   function genWordThree(diff) {
@@ -211,6 +214,8 @@
     var best = est.answer;
     var choices = U.mcChoices(best, est.options.filter(function (x) { return x !== best; }));
     var prompt = GH.lead('下面哪個數最接近 ' + n + ' × ' + m + ' 的結果？') +
+      D.numberLine(Math.max(0, Math.floor((best - 3 * step) / step) * step), best + 3 * step, step,
+        est.options.map(function (v) { return v; }), { title: '數線：睇吓邊個數最接近' }) +
       GH.hint('可以先估算，也可以算出實數再選擇最接近的答案。');
     return GH.choiceQ('mul', prompt, best, choices.map(function (c) {
       return { value: c.value, label: String(c.label) };
@@ -229,8 +234,65 @@
     });
   }
 
+
+  function genExpert() {
+    var kind = U.randInt(1, 4);
+    if (kind === 1) {
+      // 三位數 × 一位數，兩次進位（較大數字）
+      var m = U.randInt(6, 9);
+      var n = threeDigit(m, true);
+      if (n < 500) n = 500 + U.randInt(0, 399);
+      var pair = order2(n, m);
+      GH.assertMulFactors(pair);
+      return mulFinish(pair, GH.lead('計算（專家）：') + GH.expr(pair[0] + ' × ' + pair[1] + ' ＝ ？') +
+        '<div class="q-center">' + D.verticalMul(n, m) + '</div>', { placeholder: '輸入積' });
+    }
+    if (kind === 2) {
+      // 求未知數：三位數 × ？，較大積
+      var m2 = U.randInt(6, 9);
+      var n2 = threeDigit(m2, true);
+      var product = n2 * m2;
+      var prompt = GH.lead('求未知數（專家）：') + GH.expr(n2 + ' × ？ ＝ ' + product);
+      GH.assertMulFactors([n2, m2]);
+      return GH.fillQ('mul', prompt, m2, { placeholder: '輸入未知數', meta: { factors: [n2, m2], unit: '3N2', kind: 'missing' } });
+    }
+    if (kind === 3) {
+      // 比較兩個三位數乘積
+      var a = threeDigit(U.randInt(3, 9), true);
+      var b = threeDigit(U.randInt(3, 9), true);
+      var m1 = U.randInt(3, 9), m2 = U.randInt(3, 9);
+      GH.assertMulFactors([a, m1]); GH.assertMulFactors([b, m2]);
+      var p1 = a * m1, p2 = b * m2;
+      if (p1 === p2) { m2 = m2 === 9 ? 8 : m2 + 1; p2 = b * m2; }
+      var sign = p1 > p2 ? '>' : '<';
+      var words = { '>': '大於', '<': '小於' };
+      return GH.choiceQ('mul', GH.lead('比較積的大小（專家）：') +
+        GH.expr(a + ' × ' + m1 + '　□　' + b + ' × ' + m2),
+        sign, [
+          { value: '>', label: '大於 >' },
+          { value: '<', label: '小於 <' },
+          { value: '=', label: '等於 =' }
+        ], { type: 'compare', answerHtml: GH.esc(words[sign]), meta: { factors: [a, m1, b, m2], mulPairs: [[a, m1], [b, m2]], unit: '3N2' } });
+    }
+    // 應用題：三位數 × 一位數，較大數目
+    var m3 = U.randInt(4, 9);
+    var n3 = threeDigit(m3, true);
+    var who = GH.name();
+    var stories = [
+      { t: '倉庫有 ' + m3 + ' 箱汽水，每箱有 ' + n3 + ' 罐。共有多少罐汽水？', u: '罐' },
+      { t: who + '的學校訂了 ' + m3 + ' 盒顏色筆，每盒有 ' + n3 + ' 枝。共有多少枝顏色筆？', u: '枝' },
+      { t: '印刷廠印了 ' + m3 + ' 疊練習紙，每疊有 ' + n3 + ' 張。共有多少張練習紙？', u: '張' }
+    ];
+    var st = U.pick(stories);
+    GH.assertMulFactors([n3, m3]);
+    var bar = D.barModel(Array.from({ length: m3 }, function () { return { label: String(n3), value: n3 }; }),
+      { title: '每份 ' + n3 + '，一共有 ' + m3 + ' 份', totalLabel: '一共多少' + st.u + '？' });
+    return mulFinish([n3, m3], GH.word(st.t) + bar, { unitText: st.u, placeholder: '輸入答案' });
+  }
+
   function generate(diff) {
     diff = diff || 'normal';
+    if (diff === 'expert') return genExpert();
     var pool;
     if (diff === 'easy') {
       pool = [genTable, genTable, genBasic, genBasic, genVertical, genThree, genWord, genMissing, genWordThree];

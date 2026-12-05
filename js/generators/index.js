@@ -11,14 +11,15 @@
     parallel: { id: 'parallel', name: '平行線', icon: '∥', gen: function (d) { return global.GenParallel.generate(d); } },
     para: { id: 'para', name: '平行四邊形', icon: '▱', gen: function (d) { return global.GenPara.generate(d); } },
     triangle: { id: 'triangle', name: '三角形', icon: '△', gen: function (d) { return global.GenTriangle.generate(d); } },
-    solids: { id: 'solids', name: '立體圖形', icon: '⬢', gen: function (d) { return global.GenSolids.generate(d); } }
+    solids: { id: 'solids', name: '立體圖形', icon: '⬢', gen: function (d) { return global.GenSolids.generate(d); } },
+    cross: { id: 'cross', name: '混合題', icon: '✦', gen: function (d) { return global.GenCross.generate(d); } }
   };
 
   var TOPIC_ORDER = [
     'mul', 'div', 'brackets',
     'muladd', 'weight', 'time24',
     'parallel', 'para', 'triangle',
-    'solids'
+    'solids', 'cross'
   ];
 
   function generateOne(topicId, diff) {

@@ -99,7 +99,11 @@
       { p: '梯形有兩組對邊平行。', ok: false },
       { p: '所有平行四邊形都有直角。', ok: false },
       { p: '梯形只有一組對邊平行，這組對邊稱為上底和下底。', ok: true },
-      { p: '三角形是平行四邊形。', ok: false }
+      { p: '三角形是平行四邊形。', ok: false },
+      { p: '平行四邊形的對角線長度相等。', ok: false },
+      { p: '長方形有兩組對邊分別平行，所以是平行四邊形。', ok: true },
+      { p: '梯形有兩組對邊平行。', ok: false },
+      { p: '平行四邊形的四條邊長度全部相等。', ok: false }
     ];
     var it = U.pick(items);
     var picKind = 'para';
@@ -173,15 +177,59 @@
     });
   }
 
+
+  function genPerimeter() {
+    var ab = U.randInt(5, 14);
+    var ad = U.randInt(4, 10);
+    if (ad === ab) ad = ab === 10 ? 5 : ab + 1;
+    var ans = 2 * (ab + ad);
+    var lengths = { 0: ab + ' cm', 1: ad + ' cm' };
+    var prompt = GH.lead('下面是一個平行四邊形，AB 長 ' + ab + ' cm，AD 長 ' + ad + ' cm。它的周界是多少厘米？') +
+      D.shapeSvg('para', { letters: ['A', 'B', 'C', 'D'], lengths: lengths }) +
+      GH.hint('平行四邊形對邊相等，周界 = 兩條鄰邊加埋再 × 2。');
+    return GH.fillQ('para', prompt, ans, {
+      unitText: '厘米', placeholder: '輸入周界',
+      meta: { unit: '3S1', kind: 'perimeter', ab: ab, ad: ad }
+    });
+  }
+
+  function genMissingSide() {
+    var ab = U.randInt(5, 14);
+    var ad = U.randInt(4, 10);
+    if (ad === ab) ad = ab === 10 ? 5 : ab + 1;
+    var per = 2 * (ab + ad);
+    var askAB = U.randInt(0, 1) === 1;
+    var known = askAB ? ad : ab;
+    var ans = askAB ? ab : ad;
+    var ask = askAB ? 'AB' : 'AD';
+    var knownName = askAB ? 'AD' : 'AB';
+    var lengths = askAB ? { 1: ad + ' cm' } : { 0: ab + ' cm' };
+    var prompt = GH.lead('平行四邊形的周界是 ' + per + ' cm，邊 ' + knownName + ' 長 ' + known + ' cm。邊 ' + ask + ' 長多少厘米？') +
+      D.shapeSvg('para', { letters: ['A', 'B', 'C', 'D'], lengths: lengths }) +
+      GH.hint('周界 ÷ 2 = 兩條鄰邊加埋，再減返已知嗰條邊。');
+    return GH.fillQ('para', prompt, ans, {
+      unitText: '厘米', placeholder: '輸入長度',
+      meta: { unit: '3S1', kind: 'missing-side', ab: ab, ad: ad }
+    });
+  }
+
+  function genExpert() {
+    var kind = U.randInt(1, 3);
+    if (kind === 1) return genPerimeter();
+    if (kind === 2) return genMissingSide();
+    return genSelectAll();
+  }
+
   function generate(diff) {
     diff = diff || 'normal';
+    if (diff === 'expert') return genExpert();
     var pool;
     if (diff === 'easy') {
-      pool = [genIsThis, genIsThis, genProps, genHowMany, genSelectAll, genIncludeSquare];
+      pool = [genIsThis, genIsThis, genProps, genHowMany, genSelectAll, genIncludeSquare, genOppositeSide];
     } else if (diff === 'hard') {
-      pool = [genSelectAll, genSelectAll, genNotPara, genProps, genOppositeSide, genPickTrap, genIsThis, genIncludeSquare, genHowMany];
+      pool = [genSelectAll, genSelectAll, genNotPara, genProps, genOppositeSide, genPickTrap, genIsThis, genIncludeSquare, genHowMany, genPerimeter];
     } else {
-      pool = [genSelectAll, genNotPara, genIsThis, genProps, genOppositeSide, genHowMany, genPickTrap, genIncludeSquare];
+      pool = [genSelectAll, genNotPara, genIsThis, genProps, genOppositeSide, genHowMany, genPickTrap, genIncludeSquare, genPerimeter];
     }
     return U.pick(pool)(diff);
   }

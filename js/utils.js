@@ -80,6 +80,7 @@
   function difficultyParams(diff) {
     if (diff === 'easy') return { scale: 0.7, choices: 3, timeBonus: 1.2 };
     if (diff === 'hard') return { scale: 1.4, choices: 4, timeBonus: 0.85 };
+    if (diff === 'expert') return { scale: 1.8, choices: 4, timeBonus: 0.7 };
     return { scale: 1, choices: 4, timeBonus: 1 };
   }
 

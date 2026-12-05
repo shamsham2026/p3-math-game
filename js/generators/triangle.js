@@ -60,8 +60,41 @@
     );
   }
 
+
+  function genSideCount() {
+    var D = global.Diagrams;
+    var spec = U.pick(TRI_TYPES);
+    var angle = U.pick([0, 35, 90, 135, 180, 225, 270, 315]);
+    var prompt = GH.lead('觀察下圖，呢個三角形有幾條邊長度相等？') +
+      D.triangleSvg(spec.id, { rotate: angle, showMarks: true });
+    return GH.fillQ('triangle', prompt, Number(spec.eqSides), {
+      placeholder: '輸入條數',
+      meta: { unit: '3S2', kind: 'side-count' }
+    });
+  }
+
+  function genHasRight() {
+    var D = global.Diagrams;
+    var spec = U.pick(TRI_TYPES);
+    var angle = U.pick([0, 35, 90, 135, 180, 225, 270, 315]);
+    var ok = spec.hasRight === 'yes';
+    var prompt = GH.lead('觀察下圖，呢個三角形有冇直角？') +
+      D.triangleSvg(spec.id, { rotate: angle, showMarks: true });
+    return GH.choiceQ('triangle', prompt, ok ? 'yes' : 'no', [
+      { value: 'yes', label: '有直角' },
+      { value: 'no', label: '冇直角' }
+    ], {
+      answerHtml: ok ? '有直角' : '冇直角',
+      meta: { unit: '3S2', kind: 'has-right' }
+    });
+  }
+
   function genEasy() {
-    // 轉動角度，令同一種三角形以不同方向出現，10 題一局唔會重複
+    // 轉動角度，令同一種三角形以不同方向出現，10 題一局唔會重複；
+    // 加數等邊／有冇直角兩種新問法，等易題唔係得認名一種。
+    var r = U.randInt(1, 5);
+    if (r === 4) return genSideCount();
+    if (r === 5) return genHasRight();
     return makeIdentifyQuestion(true);
   }
 
@@ -69,9 +102,12 @@
     var U = global.U;
     var GH = global.GH;
     var D = global.Diagrams;
-    if (U.randInt(1, 3) <= 2) {
+    var r2 = U.randInt(1, 6);
+    if (r2 <= 2) {
       return makeIdentifyQuestion(true);
     }
+    if (r2 === 3) return genSideCount();
+    if (r2 === 4) return genHasRight();
     // 文字條件辨認
     var spec = U.pick(TRI_TYPES);
     var descMap = {
@@ -132,6 +168,30 @@
           ans: false,
           pic: 'right', rot: 180,
           explain: '三角形的種類不會因為擺放方向改變而改變，直角依然是直角。'
+        },
+        {
+          q: '等邊三角形有 3 條邊相等，所以它一定有直角。',
+          ans: false,
+          pic: 'equilateral', rot: 0,
+          explain: '等邊三角形的 3 隻角都係 60°，沒有直角；邊相等唔等於有直角。'
+        },
+        {
+          q: '不等邊三角形一定沒有直角。',
+          ans: false,
+          pic: 'scalene', rot: 0,
+          explain: '不等邊只係講 3 條邊長度唔同，一個不等邊三角形都可以有直角（例如 3 cm、4 cm、5 cm）。'
+        },
+        {
+          q: '等腰三角形至少有兩條邊相等。',
+          ans: true,
+          pic: 'isosceles', rot: 0,
+          explain: '等腰三角形的定義就係至少有兩條邊相等。'
+        },
+        {
+          q: '一個三角形可以同時有兩個直角。',
+          ans: false,
+          pic: 'right', rot: 0,
+          explain: '三角形三隻角加埋係 180°，兩個直角已經係 180°，第三隻角就唔存在。'
         }
       ];
       var item = U.pick(relPool);
@@ -156,18 +216,21 @@
       );
     }
 
-    // 三角形任意兩邊之和大於第三邊
-    var goodSets = [
-      { label: '4 cm、5 cm、6 cm', a: 4, b: 5, c: 6 },
-      { label: '5 cm、5 cm、8 cm', a: 5, b: 5, c: 8 },
-      { label: '6 cm、7 cm、10 cm', a: 6, b: 7, c: 10 }
-    ];
-    var badSets = [
-      { label: '3 cm、4 cm、8 cm', a: 3, b: 4, c: 8 },
-      { label: '2 cm、5 cm、7 cm', a: 2, b: 5, c: 7 },
-      { label: '3 cm、3 cm、9 cm', a: 3, b: 3, c: 9 }
-    ];
-    var bad = U.pick(badSets);
+    // 三角形任意兩邊之和大於第三邊（隨機生成，唔再只用固定 3+3 組）
+    function randSet(ok) {
+      var guard = 0;
+      while (guard < 60) {
+        guard++;
+        var a = U.randInt(2, 12), b = U.randInt(2, 12), c = U.randInt(2, 12);
+        var sides = [a, b, c].sort(function (x, y) { return x - y; });
+        var can = sides[0] + sides[1] > sides[2];
+        if (can === ok) return { label: a + ' cm、' + b + ' cm、' + c + ' cm', a: a, b: b, c: c };
+      }
+      return ok ? { label: '4 cm、5 cm、6 cm', a: 4, b: 5, c: 6 } : { label: '3 cm、4 cm、8 cm', a: 3, b: 4, c: 8 };
+    }
+    var goodSets = [randSet(true), randSet(true), randSet(true)];
+    var badSets = [randSet(false)];
+    var bad = badSets[0];
     var opts = [
       { value: bad.label, label: bad.label },
       { value: goodSets[0].label, label: goodSets[0].label },
@@ -195,9 +258,49 @@
     );
   }
 
+
+  function genExpert() {
+    var D = global.Diagrams;
+    var kind = U.randInt(1, 4);
+    if (kind === 1) {
+      // 周界：三邊相加（自訂邊長圖）
+      var a = U.randInt(4, 15), b = U.randInt(4, 15), c = U.randInt(4, 15);
+      var per = a + b + c;
+      return GH.fillQ('triangle',
+        GH.lead('下面三角形的三條邊分別長 ' + a + ' cm、' + b + ' cm、' + c + ' cm。它的周界是多少厘米？（專家）') +
+        D.labelledTriangle(a, b, c) +
+        GH.hint('周界 = 三條邊長度加埋。'),
+        per, {
+          unitText: '厘米', placeholder: '輸入周界',
+          meta: { unit: '3S2', kind: 'perimeter' }
+        });
+    }
+    if (kind === 2) {
+      // 周界求未知邊：已知周界同兩邊
+      var a2 = U.randInt(4, 12), b2 = U.randInt(4, 12), c2 = U.randInt(4, 12);
+      var per2 = a2 + b2 + c2;
+      var hide = U.randInt(0, 2);
+      var sides = [a2, b2, c2];
+      var ans = sides[hide];
+      return GH.fillQ('triangle',
+        GH.lead('三角形的周界是 ' + per2 + ' cm，其中兩條邊分別長 ' +
+          sides.filter(function (v, i) { return i !== hide; }).join(' cm、') + ' cm。第三條邊長多少厘米？（專家）') +
+        D.labelledTriangle(a2, b2, c2, { hide: hide }) +
+        GH.hint('第三條邊 = 周界 − 已知兩條邊。'),
+        ans, {
+          unitText: '厘米', placeholder: '輸入長度',
+          meta: { unit: '3S2', kind: 'missing-side' }
+        });
+    }
+    if (kind === 3) return makeIdentifyQuestion(true);
+    // 包含關係（專家版：用擴充後嘅題庫）
+    return genHard();
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

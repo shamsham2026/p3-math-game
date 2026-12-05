@@ -240,7 +240,15 @@
 
   // 應用題三種問法：計數（原有）、列式、計乜
   function wordCalc(s) {
-    return wordQ(s.setup + '，' + s.ask, s.ans, s.unit, s.expr, s.innerText, s.innerVal, s.outerTpl, s.explain);
+    var D = global.Diagrams;
+    var bar = '';
+    // 長條模型只畫括號入面嗰兩部分（輸入值），總數用「？」表示。
+    if (s.a != null && s.b != null) {
+      bar = D.barModel(
+        [{ label: String(s.a), value: s.a }, { label: String(s.b), value: s.b }],
+        { title: '先睇括號入面嗰兩部分', totalLabel: '括號入面一共多少？' });
+    }
+    return wordQ(s.setup + '，' + s.ask + bar, s.ans, s.unit, s.expr, s.innerText, s.innerVal, s.outerTpl, s.explain);
   }
 
   function wordExpr(s) {
@@ -743,9 +751,56 @@
     );
   }
 
+
+  function genExpert() {
+    var U = global.U;
+    var GH = global.GH;
+    var kind = U.randInt(1, 3);
+    if (kind === 1) {
+      // 四位數以內、較大數字括號運算（兩種形式）
+      var form = U.randInt(1, 2);
+      var a, b, c, innerVal, ans, exprText, innerText, outerTpl, explain;
+      if (form === 1) {
+        b = U.randInt(400, 1400); c = U.randInt(350, 1200);
+        innerVal = b + c; a = innerVal + U.randInt(400, 1800);
+        if (a > 9999) a = innerVal + 900;
+        ans = a - innerVal;
+        exprText = a + ' − (' + b + ' + ' + c + ')';
+        innerText = b + ' + ' + c; outerTpl = a + ' − {x}';
+        explain = '先算圓括號內 ' + b + ' + ' + c + ' = ' + innerVal + '，再算 ' + a + ' − ' + innerVal + ' = ' + ans;
+      } else {
+        c = U.randInt(300, 900); b = c + U.randInt(400, 1400);
+        innerVal = b - c; a = innerVal + U.randInt(400, 1800);
+        if (a > 9999) a = innerVal + 900;
+        ans = a - innerVal;
+        exprText = a + ' − (' + b + ' − ' + c + ')';
+        innerText = b + ' − ' + c; outerTpl = a + ' − {x}';
+        explain = '先算圓括號內 ' + b + ' − ' + c + ' = ' + innerVal + '，再算 ' + a + ' − ' + innerVal + ' = ' + ans;
+      }
+      return GH.fillQ('brackets', GH.lead('計算下列算式（專家）：') + GH.expr(exprText + ' = ?'), ans,
+        { guide: makeGuideCalc(exprText, innerText, innerVal, outerTpl, ans, explain) });
+    }
+    if (kind === 2) {
+      // 括號入面求未知數：(a + ?) − c = ans
+      var a2 = U.randInt(120, 480);
+      var b2 = U.randInt(60, 320);
+      var c2 = U.randInt(40, 200);
+      var inner2 = a2 + b2;
+      var ans2 = inner2 - c2;
+      var expr2 = '(' + a2 + ' + ？) − ' + c2 + ' = ' + ans2;
+      return GH.fillQ('brackets',
+        GH.lead('求括號入面的未知數（專家）：') + GH.expr(expr2) +
+        GH.hint('先諗吓括號入面一共係幾多，再減返已知嘅數。'),
+        b2, { placeholder: '輸入未知數' });
+    }
+    // 應用題：挑戰級情境（數字已是三位數，專家版再加長條模型拆解）
+    return wordCalc(wordScenarioHard());
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

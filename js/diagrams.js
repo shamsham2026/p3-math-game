@@ -61,6 +61,10 @@
     triangle:
       '<circle cx="24" cy="24" r="20" class="ti-bg"/>' +
       '<polygon points="24,12 12,34 36,34" class="ti-shape"/>',
+    cross:
+      '<circle cx="24" cy="24" r="20" class="ti-bg"/>' +
+      '<path d="M24 11 L27 21 L37 24 L27 27 L24 37 L21 27 L11 24 L21 21 Z" class="ti-shape"/>' +
+      '<circle cx="24" cy="24" r="3" class="ti-dot"/>',
     solids:
       '<circle cx="24" cy="24" r="20" class="ti-bg"/>' +
       '<polygon points="24,9 37,16.5 37,31.5 24,39 11,31.5 11,16.5" class="ti-shape"/>' +
@@ -651,6 +655,106 @@
       '<svg viewBox="0 0 320 ' + h + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="木棒長度比較圖">' + svg + '</svg></div>';
   }
 
+
+  /**
+   * 數線：由 min 到 max，每 step 一格；marks 係要標示嘅數（輸入值，
+   * 唔係答案），用圓點標喺線上。幫學生估算／定位，唔會直接話答案。
+   */
+  function numberLine(min, max, step, marks, opts) {
+    opts = opts || {};
+    var x0 = 30, x1 = 290, y = 96;
+    var span = max - min;
+    if (span <= 0) return '';
+    var n = Math.round(span / step);
+    var ticks = '';
+    for (var i = 0; i <= n; i++) {
+      var v = min + i * step;
+      var x = Math.round(x0 + (x1 - x0) * (i / n));
+      var major = i % 2 === 0 || n <= 6;
+      ticks += '<line x1="' + x + '" y1="' + (y - (major ? 14 : 8)) + '" x2="' + x + '" y2="' + (y + 6) + '" class="scale-tick"/>';
+      if (major) ticks += '<text x="' + x + '" y="' + (y + 26) + '" text-anchor="middle" class="scale-num">' + v + '</text>';
+    }
+    var dots = '';
+    (marks || []).forEach(function (mk) {
+      var mv = typeof mk === 'number' ? mk : mk.v;
+      var ml = typeof mk === 'number' ? String(mk) : (mk.label || String(mk.v));
+      if (mv < min || mv > max) return;
+      var mx = Math.round(x0 + (x1 - x0) * ((mv - min) / span));
+      dots += '<circle cx="' + mx + '" cy="' + y + '" r="7" class="geo-dot"/>' +
+        '<text x="' + mx + '" y="' + (y - 22) + '" text-anchor="middle" class="geo-dim-text">' + esc(ml) + '</text>';
+    });
+    var svg = '<text x="160" y="26" text-anchor="middle" class="scale-title">' + esc(opts.title || '數線') + '</text>' +
+      '<line x1="' + (x0 - 8) + '" y1="' + y + '" x2="' + (x1 + 8) + '" y2="' + y + '" class="scale-bar"/>' +
+      '<polygon points="' + (x1 + 8) + ',' + y + ' ' + (x1 - 2) + ',' + (y - 5) + ' ' + (x1 - 2) + ',' + (y + 5) + '" class="scale-ptr"/>' +
+      ticks + dots;
+    return wrap(svg, '數線，由 ' + min + ' 到 ' + max, 'q-diagram--numberline');
+  }
+
+  /**
+   * 長條模型：parts 係每段嘅 {label, value}（輸入值），段闊按數值比例；
+   * 上面寫「？」表示總數係要計嘅答案。段內只寫輸入值，唔會洩漏答案。
+   */
+  function barModel(parts, opts) {
+    opts = opts || {};
+    var x0 = 24, w = 272, y = 62, h = 44;
+    var total = 0;
+    parts.forEach(function (p) { total += p.value; });
+    if (total <= 0) return '';
+    var x = x0;
+    var segs = '';
+    var colors = ['#bae6fd', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe'];
+    parts.forEach(function (p, i) {
+      var sw = Math.max(14, Math.round(w * p.value / total));
+      segs += '<rect x="' + x + '" y="' + y + '" width="' + sw + '" height="' + h + '" rx="4" fill="' + colors[i % colors.length] + '" stroke="#0369a1" stroke-width="2"/>' +
+        '<text x="' + (x + sw / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" class="geo-dim-text">' + esc(p.label) + '</text>';
+      x += sw;
+    });
+    var svg = '<text x="160" y="30" text-anchor="middle" class="scale-title">' + esc(opts.title || '一共多少？') + '</text>' +
+      segs +
+      '<text x="160" y="' + (y + h + 26) + '" text-anchor="middle" class="geo-dim-text">' + esc(opts.totalLabel || '？') + '</text>';
+    return wrap(svg, '長條模型', 'q-diagram--barmodel');
+  }
+
+  /**
+   * 平均分長條：總數已知，分成 n 段相等，每段寫「？」（商係答案）。
+   */
+  function barGroups(total, n, totalLabel) {
+    var x0 = 24, w = 272, y = 62, h = 44;
+    var sw = w / n;
+    var segs = '';
+    for (var i = 0; i < n; i++) {
+      segs += '<rect x="' + (x0 + i * sw) + '" y="' + y + '" width="' + sw + '" height="' + h + '" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/>' +
+        '<text x="' + (x0 + (i + 0.5) * sw) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" class="geo-dim-text">？</text>';
+    }
+    var svg = '<text x="160" y="30" text-anchor="middle" class="scale-title">' + esc(totalLabel || ('一共有 ' + total)) + '</text>' +
+      segs +
+      '<text x="160" y="' + (y + h + 26) + '" text-anchor="middle" class="geo-dim-text">平均分成 ' + n + ' 份，每份多少？</text>';
+    return wrap(svg, '平均分長條模型', 'q-diagram--barmodel');
+  }
+
+  /**
+   * 自訂邊長三角形（周界題用）：三邊標示題目畀嘅邊長（輸入值），
+   * 周界／未知邊係答案，圖本身唔會洩漏。
+   */
+  function labelledTriangle(a, b, c, opts) {
+    opts = opts || {};
+    var pts = [[150, 30], [70, 128], [238, 128]];
+    var labels = [a + ' cm', b + ' cm', c + ' cm'];
+    if (opts.hide && opts.hide >= 0 && opts.hide < 3) labels[opts.hide] = '? cm';
+    var poly = pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+    var body = '<polygon points="' + poly + '" class="shape-fill"/>';
+    for (var i = 0; i < 3; i++) {
+      var p = pts[i], q = pts[(i + 1) % 3];
+      body += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" class="geo-line"/>';
+      var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      var cx = 160, cy = 96;
+      var dx = mx - cx, dy = my - cy;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      body += '<text x="' + Math.round(mx + dx / len * 22) + '" y="' + Math.round(my + dy / len * 20 + 4) + '" text-anchor="middle" class="geo-dim-text">' + esc(labels[i]) + '</text>';
+    }
+    return wrap(body, '三角形，三邊分別是 ' + labels.join('、'), 'q-diagram--triangle');
+  }
+
   global.Diagrams = {
     topicIcon: topicIcon,
     feedbackIcon: feedbackIcon,
@@ -676,6 +780,10 @@
     triangleSvg: triangleSvg,
     solidSvg: solidSvg,
     solidCard: solidCard,
-    stickCompare: stickCompare
+    stickCompare: stickCompare,
+    numberLine: numberLine,
+    barModel: barModel,
+    barGroups: barGroups,
+    labelledTriangle: labelledTriangle
   };
 })(typeof window !== 'undefined' ? window : globalThis);

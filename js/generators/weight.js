@@ -29,7 +29,13 @@
     { name: '一個西瓜', unit: 'kg', sensible: '4 公斤', silly: ['4 克', '40 克', '400 克'] },
     { name: '一隻家貓', unit: 'kg', sensible: '4 公斤', silly: ['4 克', '40 克', '400 公斤'] },
     { name: '一個連書的書包', unit: 'kg', sensible: '3 公斤', silly: ['3 克', '30 克', '300 克'] },
-    { name: '一架小童單車', unit: 'kg', sensible: '15 公斤', silly: ['15 克', '150 克', '1 克'] }
+    { name: '一架小童單車', unit: 'kg', sensible: '15 公斤', silly: ['15 克', '150 克', '1 克'] },
+    { name: '一隻雞蛋', unit: 'g', sensible: '60 克', silly: ['60 公斤', '6 公斤', '600 公斤'] },
+    { name: '一個籃球', unit: 'g', sensible: '600 克', silly: ['600 公斤', '6 公斤', '60 公斤'] },
+    { name: '一本字典', unit: 'g', sensible: '800 克', silly: ['800 公斤', '8 公斤', '80 公斤'] },
+    { name: '一包麵粉', unit: 'kg', sensible: '1 公斤', silly: ['1 克', '10 克', '100 克'] },
+    { name: '一架電視機', unit: 'kg', sensible: '10 公斤', silly: ['10 克', '100 克', '1000 克'] },
+    { name: '一隻狗', unit: 'kg', sensible: '12 公斤', silly: ['12 克', '120 克', '120 公斤'] }
   ];
 
   function genKgToG(diff) {
@@ -242,7 +248,11 @@
       { p: '1 公斤等於 100 克。', ok: false },
       { p: '克（g）和公斤（kg）都是重量單位。', ok: true },
       { p: '一個蘋果大約重 200 公斤。', ok: false },
-      { p: '2 公斤等於 2000 克。', ok: true }
+      { p: '2 公斤等於 2000 克。', ok: true },
+      { p: '1 公斤 500 克等於 1500 克。', ok: true },
+      { p: '3 公斤等於 300 克。', ok: false },
+      { p: '500 克比 1 公斤輕。', ok: true },
+      { p: '2 公斤 250 克等於 2250 克。', ok: true }
     ];
     var it = U.pick(items);
     return GH.tfQ('weight', GH.lead('判斷：' + it.p) + D.balance('1 公斤', '1000 克', 'equal'), it.ok, {
@@ -250,8 +260,55 @@
     });
   }
 
+
+  function genExpert() {
+    var kind = U.randInt(1, 3);
+    if (kind === 1) {
+      // 兩步加減：a 公斤 b 克 ＋ c 克 − d 克（答案用克）
+      var kg = U.randInt(1, 4);
+      var g1 = U.pick([100, 250, 300, 500, 750]);
+      var add = U.pick([150, 250, 350, 500, 800]);
+      var sub = U.pick([100, 200, 300, 450]);
+      var total = grams(kg, g1) + add - sub;
+      var prompt = GH.lead('計算總重量（專家），答案用克表示：') +
+        GH.expr(fmt(kg, g1) + ' ＋ ' + add + ' 克 − ' + sub + ' 克 ＝ ？ 克') +
+        D.balance(fmt(kg, g1), add + ' 克', 'ask') +
+        GH.hint('先換成同一單位（克）再計。');
+      return GH.fillQ('weight', prompt, total, {
+        unitText: '克', placeholder: '輸入克數',
+        meta: { unit: '3M5', grams: total, kind: 'add2' }
+      });
+    }
+    if (kind === 2) {
+      // 磅讀數：50 克一格，較精細
+      var valueG = U.randInt(2, 19) * 50;
+      var prompt = GH.lead('讀一讀磅上的指針，重量是多少克？（專家：每格 50 克）') +
+        D.scale(valueG, 1000, 50, '克（g）');
+      return GH.fillQ('weight', prompt, valueG, {
+        unitText: '克', placeholder: '輸入克數',
+        meta: { unit: '3M5', grams: valueG, kind: 'scale' }
+      });
+    }
+    // 換算＋比較：邊個重幾多克
+    var aKg = U.randInt(1, 5);
+    var aG = U.pick([250, 500, 750]);
+    var bG = U.randInt(300, 4800);
+    var a = grams(aKg, aG);
+    if (a === bG) bG += 250;
+    var diff = Math.abs(a - bG);
+    var heavier = a > bG ? '左邊' : '右邊';
+    var prompt = GH.lead(fmt(aKg, aG) + ' 同 ' + bG + ' 克，邊個重啲？重幾多克？') +
+      D.balance(fmt(aKg, aG), bG + ' 克', 'ask') +
+      GH.hint('先換成克，再比較。');
+    return GH.fillQ('weight', prompt, diff, {
+      unitText: '克', placeholder: '輸入克數',
+      meta: { unit: '3M5', grams: diff, kind: 'diff' }
+    });
+  }
+
   function generate(diff) {
     diff = diff || 'normal';
+    if (diff === 'expert') return genExpert();
     var pool;
     if (diff === 'easy') {
       pool = [genKgToG, genKgToG, genUnit, genSensible, genCompare, genBalanceRead, genScale, genBlocks, genFact];

@@ -161,9 +161,13 @@
 
   // 應用題三種問法：計數（原有）、列式、計乜
   function wordCalc(s) {
+    var D = global.Diagrams;
+    var bar = D.barModel(
+      [{ label: s.a + ' × ' + s.b, value: s.prod }, { label: String(s.c), value: Math.abs(s.c) }],
+      { title: '乘法部分同另一部分', totalLabel: '一共多少？' });
     return global.GH.fillQ(
       'muladd',
-      global.GH.word(s.setup + '，' + s.ask),
+      global.GH.word(s.setup + '，' + s.ask) + bar,
       s.ans,
       {
         unitText: s.unit,
@@ -508,9 +512,60 @@
     );
   }
 
+
+  function genExpert() {
+    var U = global.U;
+    var GH = global.GH;
+    var kind = U.randInt(1, 3);
+    if (kind === 1) {
+      // 兩個乘法部分：a × b + c × d（兩步乘法，專家）
+      var a = U.randInt(12, 28), b = U.randInt(2, 6);
+      var c = U.randInt(3, 9), d = U.randInt(2, 6);
+      var p1 = a * b, p2 = c * d;
+      var ans = p1 + p2;
+      var exprText = a + ' × ' + b + ' + ' + c + ' × ' + d;
+      var bar = global.Diagrams.barModel(
+        [{ label: a + ' × ' + b, value: p1 }, { label: c + ' × ' + d, value: p2 }],
+        { title: '兩部分都要先計乘法', totalLabel: '一共多少？' });
+      return GH.fillQ('muladd',
+        GH.lead('計算下列算式（專家）：') + GH.expr(exprText + ' = ?') + bar +
+        GH.hint('先計兩個乘法，再加埋。'),
+        ans, {
+          guide: {
+            stepPromptHtml: '有兩個乘法部分，先算 <strong>' + a + ' × ' + b + '</strong> 是多少？',
+            stepType: 'fill',
+            stepAnswer: p1,
+            afterHintHtml: '答對了！<strong>' + a + ' × ' + b + ' = ' + p1 + '</strong>，再算 <strong>' + c + ' × ' + d + ' = ' + p2 + '</strong>，最後 ' + p1 + ' + ' + p2 + ' = <strong>' + ans + '</strong>。',
+            explainHtml: '先算 ' + a + ' × ' + b + ' = ' + p1 + '，再算 ' + c + ' × ' + d + ' = ' + p2 + '，最後 ' + p1 + ' + ' + p2 + ' = ' + ans + '。'
+          }
+        });
+    }
+    if (kind === 2) {
+      // 兩個乘法部分相減：a × b − c × d（答案唔可以係負數）
+      var a2 = U.randInt(12, 36), b2 = U.randInt(3, 6);
+      var c2 = U.randInt(2, 9), d2 = U.randInt(2, 5);
+      var p12 = a2 * b2, p22 = c2 * d2;
+      var guard = 0;
+      while (p22 >= p12 && guard < 20) {
+        a2 = U.randInt(20, 36); p12 = a2 * b2; guard++;
+      }
+      if (p22 >= p12) { c2 = 2; d2 = 2; p22 = 4; }
+      var ans2 = p12 - p22;
+      var expr2 = a2 + ' × ' + b2 + ' − ' + c2 + ' × ' + d2;
+      return GH.fillQ('muladd',
+        GH.lead('計算下列算式（專家）：') + GH.expr(expr2 + ' = ?') +
+        GH.hint('先計兩個乘法，再相減。'),
+        ans2, { placeholder: '輸入答案' });
+    }
+    // 應用題：兩位數 × 一位數乘減，乘法喺後方，數字較大
+    var sc = wordScenarioHard();
+    return wordCalc(sc);
+  }
+
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 

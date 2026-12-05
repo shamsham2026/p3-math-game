@@ -15,7 +15,9 @@
     time24: 10,
     parallel: 8,
     para: 10,
-    triangle: 10
+    triangle: 10,
+    solids: 10,
+    cross: 14
   };
 
   var HINTS = {
@@ -27,12 +29,14 @@
     time24: '下午加 12；午夜是 00:00，正午是 12:00。',
     parallel: '平行線不相交，而且距離處處相等。',
     para: '兩組對邊分別平行。正方形同長方形都係平行四邊形。',
-    triangle: '先睇邊長有幾多條相等，再睇有冇直角符號。'
+    triangle: '先睇邊長有幾多條相等，再睇有冇直角符號。',
+    solids: '先睇底面係咩形狀，再睇係柱體定錐體。',
+    cross: '混合題要分兩步諗：先睇題目要計邊兩樣嘢，再決定次序。'
   };
 
   function targetSeconds(topic, difficulty) {
     var base = TARGET_SEC[topic] || 10;
-    var scale = difficulty === 'easy' ? 1.3 : (difficulty === 'hard' ? 0.75 : 1);
+    var scale = difficulty === 'easy' ? 1.3 : (difficulty === 'hard' ? 0.75 : (difficulty === 'expert' ? 0.6 : 1));
     return Math.max(3, Math.round(base * scale * 10) / 10);
   }
 
@@ -62,6 +66,7 @@
     var seconds = opts.secondsPerRound || 180;
     if (diff === 'easy') seconds = Math.round(seconds * 1.25);
     if (diff === 'hard') seconds = Math.round(seconds * 0.85);
+    if (diff === 'expert') seconds = Math.round(seconds * 0.75);
 
     var questions = Array.isArray(opts.customQuestions) && opts.customQuestions.length
       ? opts.customQuestions.slice()

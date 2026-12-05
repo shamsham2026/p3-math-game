@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="小三數學競技場" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="description" content="香港小三數學競技場——乘法、除法、圓括號、乘加乘減、重量、24小時報時制、平行線、平行四邊形、三角形；隨機出題、限時計分、雙人對賽。" />
+  <meta name="description" content="香港小三數學競技場——乘法、除法、圓括號、乘加乘減、重量、24小時報時制、平行線、平行四邊形、三角形、立體圖形、混合題；隨機出題、限時計分、雙人對賽。" />
   <title>小三數學競技場</title>
   <link rel="stylesheet" href="css/styles.css?v=2" />
-  <link rel="stylesheet" href="css/enhancements.css?v=3" />
+  <link rel="stylesheet" href="css/enhancements.css?v=4" />
 </head>
 <body class="ipad-ready">
   <div class="app">
@@ -31,7 +31,7 @@
       <div id="home-art"></div>
 
       <div class="card">
-        <h2 class="section-title">選擇課題（10 個小三課題）</h2>
+        <h2 class="section-title">選擇課題（11 個小三課題）</h2>
         <div class="topic-grid topic-grid--10" role="group" aria-label="課題">
           <button type="button" class="topic-btn selected" data-topic="mul"><span class="icon-slot" data-icon="mul"></span><span class="name">乘法</span></button>
           <button type="button" class="topic-btn" data-topic="div"><span class="icon-slot" data-icon="div"></span><span class="name">除法</span></button>
@@ -43,6 +43,7 @@
           <button type="button" class="topic-btn" data-topic="para"><span class="icon-slot" data-icon="para"></span><span class="name">平行四邊形</span></button>
           <button type="button" class="topic-btn" data-topic="triangle"><span class="icon-slot" data-icon="triangle"></span><span class="name">三角形</span></button>
           <button type="button" class="topic-btn" data-topic="solids"><span class="icon-slot" data-icon="solids"></span><span class="name">立體圖形</span></button>
+          <button type="button" class="topic-btn" data-topic="cross"><span class="icon-slot" data-icon="cross"></span><span class="name">混合題</span></button>
         </div>
 
         <div class="setup-bar">
@@ -61,6 +62,7 @@
               <button type="button" class="chip" data-diff="easy">簡易</button>
               <button type="button" class="chip selected" data-diff="normal">普通</button>
               <button type="button" class="chip" data-diff="hard">挑戰</button>
+              <button type="button" class="chip" data-diff="expert">專家</button>
             </div>
           </div>
         </div>
@@ -211,7 +213,7 @@
     </section>
   </div>
 
-  <script src="js/utils.js"></script>
+  <script src="js/utils.js?v=2"></script>
   <script src="js/fractions.js"></script>
   <script src="js/audio.js"></script>
     <!-- 搶答模式：老師開場 -->
@@ -305,27 +307,28 @@
     </section>
 
   <script src="js/storage.js?v=2"></script>
-  <script src="js/diagrams.js?v=2"></script>
+  <script src="js/diagrams.js?v=3"></script>
   <script src="js/adventure.js"></script>
   <script src="js/scratchpad.js"></script>
   <script src="js/generators/helpers.js?v=2"></script>
-  <script src="js/generators/multiplication.js"></script>
-  <script src="js/generators/division.js"></script>
-  <script src="js/generators/brackets.js?v=2"></script>
-  <script src="js/generators/muladd.js?v=2"></script>
-  <script src="js/generators/weight.js"></script>
-  <script src="js/generators/time24.js"></script>
-  <script src="js/generators/parallel.js"></script>
-  <script src="js/generators/parallelogram.js"></script>
-  <script src="js/generators/triangle.js"></script>
-  <script src="js/generators/solids.js?v=2"></script>
-  <script src="js/generators/index.js?v=2"></script>
-  <script src="js/game.js?v=2"></script>
+  <script src="js/generators/multiplication.js?v=2"></script>
+  <script src="js/generators/division.js?v=2"></script>
+  <script src="js/generators/brackets.js?v=3"></script>
+  <script src="js/generators/muladd.js?v=3"></script>
+  <script src="js/generators/weight.js?v=2"></script>
+  <script src="js/generators/time24.js?v=2"></script>
+  <script src="js/generators/parallel.js?v=2"></script>
+  <script src="js/generators/parallelogram.js?v=2"></script>
+  <script src="js/generators/triangle.js?v=2"></script>
+  <script src="js/generators/solids.js?v=3"></script>
+  <script src="js/generators/cross.js?v=1"></script>
+  <script src="js/generators/index.js?v=3"></script>
+  <script src="js/game.js?v=3"></script>
   <script src="js/qrcode.js"></script>
   <script src="js/mqtt.min.js"></script>
   <script src="js/ntfy-bus.js"></script>
   <script src="js/cf-bus.js?v=1"></script>
-  <script src="js/live.js?v=3"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/live.js?v=4"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

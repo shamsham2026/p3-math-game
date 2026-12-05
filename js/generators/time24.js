@@ -10,7 +10,7 @@
   var GH = global.GH;
   var D = global.Diagrams;
 
-  var MINUTES = [0, 5, 8, 10, 15, 20, 26, 30, 35, 40, 45, 50, 58];
+  var MINUTES = [0, 3, 5, 8, 10, 15, 20, 26, 30, 35, 40, 45, 47, 50, 52, 58];
 
   function to24(period, h, m) {
     m = m || 0;
@@ -93,7 +93,12 @@
       { say: '一天結束', ok: '24:00', bad: ['00:00', '12:00', '24:30'], h: 24, m: 0, digital: true },
       { say: '正午', ok: '12:00', bad: ['00:00', '24:00', '12:12'], h: 12, m: 0, digital: true },
       { say: '上午 12 時 26 分', ok: '00:26', bad: ['12:26', '12:00', '00:00'], h: 0, m: 26, digital: false },
-      { say: '下午 12 時 30 分', ok: '12:30', bad: ['00:30', '24:30', '13:30'], h: 12, m: 30, digital: false }
+      { say: '下午 12 時 30 分', ok: '12:30', bad: ['00:30', '24:30', '13:30'], h: 12, m: 30, digital: false },
+      { say: '上午 7 時 8 分', ok: '07:08', bad: ['7:8', '7:08', '19:08'], h: 7, m: 8, digital: false },
+      { say: '下午 11 時 45 分', ok: '23:45', bad: ['11:45', '11:30', '23:30'], h: 23, m: 45, digital: false },
+      { say: '上午 12 時 5 分', ok: '00:05', bad: ['12:05', '12:00', '00:50'], h: 0, m: 5, digital: false },
+      { say: '下午 12 時 5 分', ok: '12:05', bad: ['00:05', '24:05', '12:50'], h: 12, m: 5, digital: false },
+      { say: '上午 10 時 58 分', ok: '10:58', bad: ['10:08', '22:58', '10:00'], h: 10, m: 58, digital: false }
     ];
     if (diff === 'easy') samples = samples.slice(0, 5);
     var s = U.pick(samples);
@@ -244,7 +249,10 @@
       { p: '午夜只可以寫成 12:00。', ok: false, pic: { kind: 'digital', h: 0, m: 0 } },
       { p: '下午 3 時是 15:00。', ok: true, pic: { kind: 'analog', h: 15, m: 0 } },
       { p: '上午 7 時 15 分是 19:15。', ok: false, pic: { kind: 'analog', h: 7, m: 15 } },
-      { p: '24 小時報時制左邊兩個數字表示「時」，右邊兩個數字表示「分」。', ok: true, pic: { kind: 'digital', h: 7, m: 15 } }
+      { p: '24 小時報時制左邊兩個數字表示「時」，右邊兩個數字表示「分」。', ok: true, pic: { kind: 'digital', h: 7, m: 15 } },
+      { p: '上午 12 時 26 分是 00:26。', ok: true, pic: { kind: 'digital', h: 0, m: 26 } },
+      { p: '下午 12 時 30 分是 00:30。', ok: false, pic: { kind: 'digital', h: 12, m: 30 } },
+      { p: '23:45 是下午 11 時 45 分。', ok: true, pic: { kind: 'analog', h: 23, m: 45 } }
     ];
     var it = U.pick(items);
     var pic = it.pic.kind === 'digital' ? D.digitalFace(it.pic.h, it.pic.m) : D.analogClock(it.pic.h, it.pic.m);
@@ -252,8 +260,52 @@
     return GH.tfQ('time24', prompt, it.ok, { meta: { unit: '3M4', kind: 'fact' } });
   }
 
+
+  function genExpert() {
+    var kind = U.randInt(1, 3);
+    if (kind === 1) {
+      // 三個時間比先後：邊個最遲（附三個時鐘圖）
+      var cs = [randClock('hard'), randClock('hard'), randClock('hard')];
+      cs = cs.map(function (c) { return c.h === 24 ? { h: 23, m: 15 } : c; });
+      var mins = cs.map(function (c) { return c.h * 60 + c.m; });
+      var latest = 0;
+      for (var i = 1; i < 3; i++) if (mins[i] > mins[latest]) latest = i;
+      if (mins[0] === mins[1] && mins[1] === mins[2]) cs[2] = { h: (cs[2].h + 1) % 24, m: cs[2].m };
+      mins = cs.map(function (c) { return c.h * 60 + c.m; });
+      latest = 0;
+      for (var j = 1; j < 3; j++) if (mins[j] > mins[latest]) latest = j;
+      var names = ['甲', '乙', '丙'];
+      var labels = cs.map(function (c, idx) {
+        return { value: names[idx], label: names[idx] + '：' + U.timeText(c.h, c.m) };
+      });
+      var clocks = '<div class="pic-pair">' + cs.map(function (c, idx) {
+        return '<div><p class="q-hint">' + names[idx] + '</p>' + D.analogClock(c.h, c.m) + '</div>';
+      }).join('') + '</div>';
+      return GH.choiceQ('time24',
+        GH.lead('下面三個時間，邊個最遲？（專家）') + clocks,
+        names[latest], labels, {
+          answerHtml: GH.esc(names[latest] + '：' + U.timeText(cs[latest].h, cs[latest].m)),
+          meta: { unit: '3M4', kind: 'latest' }
+        });
+    }
+    if (kind === 2) {
+      // 奇數分鐘 12→24 換算（專家：00:xx / 12:xx 易錯位）
+      var c = randClock('hard');
+      var info = from24(c.h, c.m);
+      var clock = '<div class="clock-block"><span class="clock-badge">' + GH.esc(info.period) + '</span>' +
+        D.analogClock(c.h === 24 ? 0 : c.h, c.m) + '</div>';
+      var prompt = GH.lead('把下面的時間寫成 24 小時報時制（專家）。') +
+        GH.expr(GH.esc(info.label)) + clock +
+        GH.hint('上午 12 時係 00:xx，下午 12 時係 12:xx，唔好調轉。');
+      return GH.timeQ('time24', prompt, c.h, c.m, { meta: { unit: '3M4', h: c.h, m: c.m } });
+    }
+    // 24→12：三個易混選項，全部係同一小時唔同上下午／補零
+    return gen24to12('hard');
+  }
+
   function generate(diff) {
     diff = diff || 'normal';
+    if (diff === 'expert') return genExpert();
     var pool;
     if (diff === 'easy') {
       pool = [gen12to24, gen12to24, genPadMc, gen24to12, genReadClock, genFacts, genDigits];

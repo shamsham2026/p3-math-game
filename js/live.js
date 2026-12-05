@@ -594,7 +594,7 @@
 
   function renderHost(state) {
     var topicName = (global.Topics.TOPICS[state.topicId] || {}).name || state.topicId;
-    var diffName = { easy: '簡易', normal: '普通', hard: '挑戰' }[state.diff] || state.diff;
+    var diffName = { easy: '簡易', normal: '普通', hard: '挑戰', expert: '專家' }[state.diff] || state.diff;
     if (state.phase === 'lobby') {
       showPhase('screen-live-host', 'lobby');
       document.getElementById('live-room-code').textContent = state.room;

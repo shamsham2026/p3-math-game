@@ -20,6 +20,8 @@
     lastMissedQuestions: []
   };
 
+  var DIFF_NAME = { easy: '簡易', normal: '普通', hard: '挑戰', expert: '專家' };
+
   var BLURB = {
     mul: '兩位數或三位數乘一位數，同三個數相乘。',
     div: '兩位數或三位數除一位數，有餘數就填商和餘。',
@@ -30,7 +32,8 @@
     parallel: '平行線不相交，距離處處相等。',
     para: '兩組對邊分別平行。正方形同長方形都係平行四邊形。',
     triangle: '辨認等邊、等腰、直角、等腰直角及不等邊三角形，以及它們的關係。',
-    solids: '辨認立體圖形：角柱、圓柱、角錐、圓錐同球，認識佢哋嘅名稱同特徵。'
+    solids: '辨認立體圖形：角柱、圓柱、角錐、圓錐同球，認識佢哋嘅名稱同特徵。',
+    cross: '一題結合兩個課題，例如圓括號加除法、乘法加重量、三角形加周界。'
   };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -197,7 +200,7 @@
     var targetText = (Math.round(target * 10) / 10).toString();
     $('#brief-target').textContent = targetText + ' 秒';
     $('#brief-count').textContent = String(count);
-    $('#brief-diff').textContent = ({ easy: '簡易', normal: '普通', hard: '挑戰' })[state.difficulty];
+    $('#brief-diff').textContent = DIFF_NAME[state.difficulty] || state.difficulty;
     $('#brief-example').innerHTML = state.briefQ.promptHtml;
     var ans = $('#brief-answer');
     ans.hidden = true;
@@ -1163,7 +1166,7 @@
     setPlayModeLayout('solo');
     $('#end-topic').textContent = topicName(s.topic) + ' · ' +
       (s.isReviewMode ? '錯題重練' : (s.mode === 'versus' ? '雙人對賽' : '單人')) + ' · ' +
-      ({ easy: '簡易', normal: '普通', hard: '挑戰' })[s.difficulty];
+      DIFF_NAME[s.difficulty] || s.difficulty;
 
     var hero = $('#end-body');
     hero.innerHTML = renderSummary(s, sum, beforePct, afterPct);

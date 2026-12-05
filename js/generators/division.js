@@ -149,7 +149,8 @@
       { t: '書架有 ' + x.n + ' 本書，平均放在 ' + x.d + ' 層。每層有多少本？', u: '本' }
     ];
     var s = U.pick(stories);
-    return GH.fillQ('div', GH.word(s.t), x.q, {
+    var bar = x.d <= 9 ? D.barGroups(x.n, x.d, '一共有 ' + x.n + '（平均分）') : '';
+    return GH.fillQ('div', GH.word(s.t) + bar, x.q, {
       unitText: s.u,
       placeholder: '輸入答案',
       meta: { dividend: x.n, divisor: x.d, quotient: x.q, remainder: 0, unit: '3N3' }
@@ -163,7 +164,7 @@
       '三甲班有 ' + x.n + ' 位學生，每 ' + x.d + ' 人一組。可以分成多少組？還餘幾人？',
       GH.name() + '有 ' + x.n + ' 元，每本故事書售 ' + x.d + ' 元。最多可以買多少本？還餘多少元？'
     ];
-    var prompt = GH.word(U.pick(stories)) + GH.hint('先填商，再填餘數。');
+    var prompt = GH.word(U.pick(stories)) + D.barGroups(x.n, x.d, '一共有 ' + x.n + '，每 ' + x.d + ' 個一組') + GH.hint('先填商，再填餘數。');
     return GH.remQ('div', prompt, x.q, x.r, {
       meta: { dividend: x.n, divisor: x.d, quotient: x.q, remainder: x.r, unit: '3N3' }
     });
@@ -188,7 +189,9 @@
     var est = GH.estimateChoices(exact, step);
     var best = est.answer;
     var choices = U.mcChoices(best, est.options.filter(function (x) { return x !== best; }));
-    var prompt = GH.lead(n + ' ÷ ' + d + ' 的結果最接近哪一個數？');
+    var prompt = GH.lead(n + ' ÷ ' + d + ' 的結果最接近哪一個數？') +
+      D.numberLine(Math.max(0, Math.floor((best - 3 * step) / step) * step), best + 3 * step, step,
+        est.options.map(function (v) { return v; }), { title: '數線：睇吓邊個數最接近' });
     return GH.choiceQ('div', prompt, best, choices.map(function (c) {
       return { value: c.value, label: String(c.label) };
     }), {
@@ -206,8 +209,63 @@
     });
   }
 
+
+  function genExpert() {
+    var kind = U.randInt(1, 4);
+    if (kind === 1) {
+      // 三位數 ÷ 一位數，有餘數
+      var x = rem3();
+      var prompt = GH.lead('計算（專家，有餘數）：') +
+        GH.expr(x.n + ' ÷ ' + x.d + ' ＝ ？') +
+        GH.hint('餘數要細過除數。');
+      return GH.remQ('div', prompt, x.q, x.r, {
+        meta: { dividend: x.n, divisor: x.d, quotient: x.q, remainder: x.r, unit: '3N3' }
+      });
+    }
+    if (kind === 2) {
+      // 三個數連除，較大被除數
+      var y = threeDiv('hard');
+      var prompt2 = GH.lead('由左至右計算（專家）：') +
+        GH.expr(y.n + ' ÷ ' + y.b + ' ÷ ' + y.c + ' ＝ ？');
+      return GH.fillQ('div', prompt2, y.q, {
+        placeholder: '輸入商',
+        meta: { dividend: y.n, divisor: y.b, quotient: y.q, remainder: 0, divisors: [y.b, y.c], unit: '3N3', kind: 'three' }
+      });
+    }
+    if (kind === 3) {
+      // 應用題：三位數有餘數
+      var z = rem3();
+      var stories = [
+        '有 ' + z.n + ' 個橙，每 ' + z.d + ' 個裝一袋。可以裝滿多少袋？還餘幾個？',
+        '三甲班有 ' + z.n + ' 位學生，每 ' + z.d + ' 人一組。可以分成多少組？還餘幾人？',
+        GH.name() + '有 ' + z.n + ' 元，每本故事書售 ' + z.d + ' 元。最多可以買多少本？還餘多少元？'
+      ];
+      var prompt3 = GH.word(U.pick(stories)) + D.barGroups(z.n, z.d, '一共有 ' + z.n + '，每 ' + z.d + ' 個一組') + GH.hint('先填商，再填餘數。');
+      return GH.remQ('div', prompt3, z.q, z.r, {
+        meta: { dividend: z.n, divisor: z.d, quotient: z.q, remainder: z.r, unit: '3N3' }
+      });
+    }
+    // 估算：較大三位數
+    var d = U.randInt(3, 9);
+    var n = U.randInt(300, 950);
+    var exact = n / d;
+    var step = exact >= 80 ? 20 : 10;
+    var est = GH.estimateChoices(exact, step);
+    var best = est.answer;
+    var choices = U.mcChoices(best, est.options.filter(function (x) { return x !== best; }));
+    var prompt4 = GH.lead(n + ' ÷ ' + d + ' 的結果最接近哪一個數？（專家）') +
+      D.numberLine(Math.max(0, Math.floor((best - 3 * step) / step) * step), best + 3 * step, step,
+        est.options.map(function (v) { return v; }), { title: '數線：睇吓邊個數最接近' });
+    return GH.choiceQ('div', prompt4, best, choices.map(function (c) {
+      return { value: c.value, label: String(c.label) };
+    }), {
+      meta: { dividend: n, divisor: d, quotient: best, kind: 'estimate', exact: exact, unit: '3N3' }
+    });
+  }
+
   function generate(diff) {
     diff = diff || 'normal';
+    if (diff === 'expert') return genExpert();
     var pool;
     if (diff === 'easy') {
       pool = [genExact, genExact, genBracket, genRem, genWordExact, genWordRem, genCheck, genThree];

@@ -198,7 +198,13 @@
     { q: '所有角錐的側面都是三角形。', ans: true, pic: 'squarePyramid', explain: '角錐的側面一定是三角形，底面才是多邊形。' },
     { q: '五角柱的側面都是長方形。', ans: true, pic: 'pentPrism', explain: '五角柱有 5 個長方形嘅側面，上下底面是五邊形。' },
     { q: '三角柱有兩個三角形嘅底面。', ans: true, pic: 'triPrism', explain: '三角柱的上下兩個底面都是三角形。' },
-    { q: '球有一個平面。', ans: false, pic: 'sphere', explain: '球整個都是曲面，沒有任何平面。' }
+    { q: '球有一個平面。', ans: false, pic: 'sphere', explain: '球整個都是曲面，沒有任何平面。' },
+    { q: '四角柱有 4 個長方形嘅側面。', ans: true, pic: 'squarePrism', explain: '四角柱的底面係四邊形，所以有 4 個長方形側面。' },
+    { q: '五角錐有 5 個三角形嘅側面。', ans: true, pic: 'pentPyramid', explain: '五角錐的底面係五邊形，所以有 5 個三角形側面。' },
+    { q: '圓柱有兩個圓形嘅底面。', ans: true, pic: 'cylinder', explain: '圓柱的上下兩個底面都係圓形。' },
+    { q: '三角錐有 4 個面。', ans: true, pic: 'triPyramid', explain: '三角錐有 1 個三角形底面加 3 個三角形側面，一共 4 個面。' },
+    { q: '六角柱的側面有 6 個。', ans: true, pic: 'hexPrism', explain: '六角柱的底面係六邊形，所以有 6 個長方形側面。' },
+    { q: '角錐的底面一定係三角形。', ans: false, pic: 'squarePyramid', explain: '角錐的底面可以係三角形、四邊形、五邊形等，唔一定係三角形。' }
   ];
 
   function genFact() {
@@ -225,24 +231,107 @@
     );
   }
 
+
+  function genFaces() {
+    // 側面數目：底面係幾邊形，就有幾個側面
+    var pool = SOLIDS.filter(function (s) {
+      return ['triPrism', 'squarePrism', 'pentPrism', 'hexPrism', 'triPyramid', 'squarePyramid', 'pentPyramid'].indexOf(s.id) >= 0;
+    });
+    var spec = U.pick(pool);
+    var sides = { triPrism: 3, squarePrism: 4, pentPrism: 5, hexPrism: 6, triPyramid: 3, squarePyramid: 4, pentPyramid: 5 }[spec.id];
+    var isPrism = spec.group === 'prism';
+    var faceWord = isPrism ? '長方形' : '三角形';
+    var prompt = GH.lead('「' + spec.name + '」有幾個' + faceWord + '側面？') +
+      D.solidSvg(spec.id) +
+      GH.hint('數吓底面係幾邊形：底面有幾多條邊，就有幾個側面。');
+    return GH.fillQ('solids', prompt, sides, {
+      placeholder: '輸入個數',
+      meta: { unit: '3S3', kind: 'faces' }
+    });
+  }
+
+  function genTwoFeature() {
+    // 兩個特徵一齊問：底面形狀＋柱體／錐體
+    var spec = U.pick(SOLIDS);
+    var fam = familyLabel(spec);
+    var prompt = GH.lead('觀察下圖：呢個立體圖形的底面係咩形狀？佢屬於柱體、錐體，定係兩者都唔係？') +
+      D.solidSvg(spec.id);
+    var famChoices = ['柱體', '錐體', '兩者都唔係'];
+    var baseChoices = U.shuffle(['三角形', '四邊形', '五邊形', '六邊形', '圓形', '沒有底面'].filter(function (b) { return b !== spec.base; })).slice(0, 2);
+    baseChoices.push(spec.base);
+    // 兩步選擇題：先揀底面，再揀類別——用 MC 問底面，類別放喺引導
+    return GH.choiceQ('solids', prompt, spec.base,
+      U.shuffle(baseChoices).map(function (b) { return { value: b, label: b }; }),
+      {
+        guide: {
+          stepPromptHtml: '底面係「' + spec.base + '」。再諗吓：佢屬於柱體、錐體，定係兩者都唔係？',
+          stepType: 'mc',
+          stepChoices: famChoices.map(function (f) { return { value: f, label: f }; }),
+          stepAnswer: fam,
+          afterHintHtml: '答對了！佢屬於「' + fam + '」，底面係「' + spec.base + '」，所以係「' + spec.name + '」。',
+          explainHtml: '因為' + spec.desc + '，所以是「' + spec.name + '」。'
+        },
+        meta: { unit: '3S3', kind: 'two-feature' }
+      });
+  }
+
+
+  function genCompareFaces() {
+    // 邊個立體圖形嘅側面最多？（四張圖卡揀一個）
+    var pool = SOLIDS.filter(function (s) {
+      return ['triPrism', 'squarePrism', 'pentPrism', 'hexPrism', 'triPyramid', 'squarePyramid', 'pentPyramid'].indexOf(s.id) >= 0;
+    });
+    var sidesOf = { triPrism: 3, squarePrism: 4, pentPrism: 5, hexPrism: 6, triPyramid: 3, squarePyramid: 4, pentPyramid: 5 };
+    var specs = U.shuffle(pool).slice(0, 4);
+    var best = specs[0];
+    specs.forEach(function (sp) { if (sidesOf[sp.id] > sidesOf[best.id]) best = sp; });
+    var choices = specs.map(function (sp) {
+      return { value: sp.name, label: sp.name, labelHtml: D.solidCard(sp.id, sp.name) };
+    });
+    return GH.choiceQ('solids',
+      GH.lead('下面四個立體圖形，邊一個嘅側面最多？') +
+      GH.hint('數吓底面係幾邊形：底面有幾多條邊，就有幾個側面。'),
+      best.name, choices, {
+        choiceLayout: 'shapes',
+        meta: { unit: '3S3', kind: 'compare-faces' }
+      });
+  }
+
+  function genExpert() {
+    var kind = U.randInt(1, 4);
+    if (kind === 1) return genFaces();
+    if (kind === 2) return genTwoFeature();
+    if (kind === 3) return genCompareFaces();
+    return genPicture(true);
+  }
+
   // 出圖認名為主：三個難度出圖題都約 70%，其餘文字題做少數變化。
   function genEasy() {
-    return U.randInt(1, 10) <= 7 ? genPicture(false) : genDescribe(false);
+    var r = U.randInt(1, 10);
+    if (r <= 6) return genPicture(false);
+    if (r <= 8) return genDescribe(false);
+    return genFaces();
   }
 
   function genNormal() {
-    if (U.randInt(1, 10) <= 7) return genPicture(true);
+    var r = U.randInt(1, 10);
+    if (r <= 6) return genPicture(true);
+    if (r <= 8) return genFaces();
     return U.randInt(1, 2) === 1 ? genDescribe(true) : genClassify();
   }
 
   function genHard() {
-    if (U.randInt(1, 10) <= 7) return genPicture(true);
+    var r = U.randInt(1, 10);
+    if (r <= 5) return genPicture(true);
+    if (r <= 7) return genFaces();
+    if (r <= 8) return genCompareFaces();
     return U.randInt(1, 2) === 1 ? genWhichDesc() : genFact();
   }
 
   function generate(diff) {
     if (diff === 'easy') return genEasy();
     if (diff === 'hard') return genHard();
+    if (diff === 'expert') return genExpert();
     return genNormal();
   }
 
