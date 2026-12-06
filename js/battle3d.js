@@ -132,7 +132,7 @@
   }
 
   /* ---- AI：按難度決定速度同準確率；答案一律由題目本身計出 ---- */
-  var AI_SPEED = { easy: 1.9, normal: 1.25, hard: 0.9, expert: 0.7 };
+  var AI_SPEED = { easy: 0.8, normal: 0.55, hard: 0.4, expert: 0.3 };
   var AI_ACC = { easy: 0.45, normal: 0.65, hard: 0.8, expert: 0.9 };
 
   function correctValue(q) {

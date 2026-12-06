@@ -52,9 +52,9 @@
   }
 
   function randClock(diff) {
-    if (U.randInt(0, 6) === 0) return { h: 0, m: 0, special: 'start' };
-    if (U.randInt(0, 6) === 0) return { h: 24, m: 0, special: 'end' };
-    if (U.randInt(0, 5) === 0) return { h: 12, m: 0, special: 'noon' };
+    if (U.randInt(0, 19) === 0) return { h: 0, m: 0, special: 'start' };
+    if (U.randInt(0, 19) === 0) return { h: 24, m: 0, special: 'end' };
+    if (U.randInt(0, 14) === 0) return { h: 12, m: 0, special: 'noon' };
     var h = U.randInt(0, 23);
     var m = randMinute(diff);
     if (diff === 'hard' && U.randInt(0, 2) === 0) {
@@ -73,14 +73,13 @@
         24, 0, { meta: { unit: '3M4', h: 24, m: 0 } });
     }
     var info = from24(c.h, c.m);
-    var spoken = info.label;
     var clock = '';
     if (c.h !== 24) {
       clock = '<div class="clock-block"><span class="clock-badge">' + GH.esc(info.period === '結束' ? '午夜' : info.period) + '</span>' +
         D.analogClock(c.h === 24 ? 0 : c.h, c.m) + '</div>';
     }
-    var prompt = GH.lead('把下面的時間寫成 24 小時報時制。') +
-      GH.expr(GH.esc(spoken)) + clock +
+    var prompt = GH.lead('看時鐘，把下面的時間寫成 24 小時報時制。') +
+      clock +
       GH.hint('時和分分開輸入。不足兩位會以補零顯示，例如 09:05。');
     return GH.timeQ('time24', prompt, c.h, c.m, { meta: { unit: '3M4', h: c.h, m: c.m } });
   }
@@ -162,7 +161,7 @@
     if (c.h === 0 && c.m === 0 && diff === 'easy') c = { h: 9, m: 15 };
     var info = from24(c.h, c.m);
     var badge = info.period === '結束' ? '午夜' : info.period;
-    var prompt = GH.lead('時鐘表示「' + info.label + '」。寫成 24 小時報時制。') +
+    var prompt = GH.lead('看時鐘，寫成 24 小時報時制。') +
       '<div class="clock-block"><span class="clock-badge">' + GH.esc(badge) + '</span>' +
       D.analogClock(c.h, c.m) + '</div>';
     return GH.timeQ('time24', prompt, c.h, c.m, { meta: { unit: '3M4', h: c.h, m: c.m, kind: 'clock' } });
