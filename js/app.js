@@ -10,6 +10,12 @@
     topic: 'mul',
     mode: 'solo',
     difficulty: 'normal',
+    battleKind: null, // 'pvp' | 'ai'（雙人對賽 / 對戰 AI 時先有值）
+    charA: 'sprout',
+    charB: 'lion',
+    battleSeconds: 120,
+    aiTimer: null,
+    battleFx: null,
     session: null,
     timerId: null,
     data: null,
@@ -169,8 +175,68 @@
       }
     });
     paintMasteryDots();
+    renderBattleSetup();
+    renderBattleBoard();
 
     showScreen('screen-home');
+  }
+
+  /* ---- 3D 對戰：主頁設定（角色 + 對戰時間）同排行榜 ---- */
+  function isBattleMode() {
+    return state.mode === 'versus' || state.mode === 'ai';
+  }
+
+  function renderBattleSetup() {
+    if (typeof Battle3D === 'undefined') return;
+    var prefs = Battle3D.loadPrefs();
+    state.charA = prefs.charA || state.charA;
+    state.charB = prefs.charB || state.charB;
+    state.battleSeconds = prefs.battleSeconds || state.battleSeconds;
+    var card = $('#battle-setup');
+    if (card) card.hidden = !isBattleMode();
+    var labelB = $('#char-pick-b-label');
+    if (labelB) labelB.textContent = state.mode === 'ai' ? 'AI 對手' : '對手';
+    var pa = $('#char-pick-a');
+    if (pa) pa.innerHTML = Battle3D.pickerHtml('a', state.charA);
+    var pb = $('#char-pick-b');
+    if (pb) pb.innerHTML = Battle3D.pickerHtml('b', state.charB);
+    $$('[data-btime]').forEach(function (btn) {
+      btn.classList.toggle('selected', Number(btn.getAttribute('data-btime')) === state.battleSeconds);
+    });
+  }
+
+  function saveBattlePrefs() {
+    if (typeof Battle3D === 'undefined') return;
+    Battle3D.savePrefs({ charA: state.charA, charB: state.charB, battleSeconds: state.battleSeconds });
+  }
+
+  function renderBattleBoard() {
+    if (typeof Battle3D === 'undefined') return;
+    var ul = $('#battle-board');
+    if (!ul) return;
+    var sub = $('#battle-board-sub');
+    if (sub) sub.textContent = '「' + topicName(state.topic) + '」課題嘅最高分對戰';
+    var top = Battle3D.topForTopic(state.topic, 5);
+    if (!top.length) {
+      ul.innerHTML = '<li class="b3d-board-empty">呢個課題未有對戰紀錄，快啲開一局啦！</li>';
+    } else {
+      var medals = ['🥇', '🥈', '🥉', '4', '5'];
+      ul.innerHTML = top.map(function (e, i) {
+        var when = new Date(e.at || Date.now());
+        var modeLabel = e.mode === 'ai' ? '對戰 AI' : '雙人對賽';
+        var diffLabel = DIFF_NAME[e.difficulty] || '';
+        return '<li><span class="b3d-rank">' + medals[i] + '</span>' +
+          '<span class="b3d-board-char">' + Frac.escape(e.winnerName || '') + '</span>' +
+          '<span class="b3d-board-meta">' + modeLabel + ' · ' + diffLabel + ' · ' +
+          when.toLocaleDateString('zh-HK', { timeZone: 'Asia/Hong_Kong' }) + '</span>' +
+          '<span class="b3d-board-score">' + e.winnerScore + ' 分</span></li>';
+      }).join('');
+    }
+    var king = Battle3D.winKing();
+    var kingEl = $('#battle-king');
+    if (kingEl) {
+      kingEl.textContent = king ? ('🏆 全場勝場王：' + king.char.name + '（' + king.wins + ' 勝）') : '';
+    }
   }
 
   function paintMasteryDots() {
@@ -207,7 +273,7 @@
     ans.innerHTML = '';
     if ($('#brief-hero') && typeof Adventure !== 'undefined') {
       $('#brief-hero').innerHTML = Adventure.beanImg('boy', 'cheer', 'bean-brief') +
-        (state.mode === 'versus' ? Adventure.beanImg('girl', 'cheer', 'bean-brief') : '');
+        ((state.mode === 'versus' || state.mode === 'ai') ? Adventure.beanImg('girl', 'cheer', 'bean-brief') : '');
     }
     showScreen('screen-brief');
   }
@@ -257,14 +323,23 @@
     Store.update(function (d) { d.settings.difficulty = state.difficulty; });
 
     var settings = Store.load().settings;
+    var isBattle = Array.isArray(customQuestions) ? false : isBattleMode();
+    state.battleKind = isBattle ? (state.mode === 'ai' ? 'ai' : 'pvp') : null;
+    clearAiTimer();
     state.session = Game.createSession({
       topic: state.topic,
-      mode: Array.isArray(customQuestions) ? 'solo' : state.mode,
+      mode: isBattle ? 'versus' : (Array.isArray(customQuestions) ? 'solo' : state.mode),
       difficulty: state.difficulty,
       questionsPerRound: settings.questionsPerRound || 10,
-      secondsPerRound: settings.secondsPerRound || 180,
+      secondsPerRound: isBattle ? state.battleSeconds : (settings.secondsPerRound || 180),
       customQuestions: customQuestions
     });
+    if (isBattle && typeof Battle3D !== 'undefined') {
+      state.session.players[0].name = Battle3D.charName(state.charA);
+      state.session.players[1].name = state.battleKind === 'ai'
+        ? 'AI · ' + Battle3D.charName(state.charB)
+        : Battle3D.charName(state.charB);
+    }
 
     if (state.timerId) clearInterval(state.timerId);
     state.timerId = setInterval(onTick, 1000);
@@ -279,9 +354,32 @@
   function quitToHome() {
     if (state.timerId) clearInterval(state.timerId);
     stopPace();
+    clearAiTimer();
+    state.battleFx = null;
     state.session = null;
     setPlayModeLayout('solo');
     initHome();
+  }
+
+  /* ---- 對戰 AI：每題按難度排程出招；人手贏咗 / 換題就取消 ---- */
+  function clearAiTimer() {
+    if (state.aiTimer) clearTimeout(state.aiTimer);
+    state.aiTimer = null;
+  }
+
+  function setBattleFx(side, kind) {
+    state.battleFx = { side: side, kind: kind, at: Date.now() };
+    renderVersusCenter();
+  }
+
+  function scheduleAiMove(q) {
+    clearAiTimer();
+    if (state.battleKind !== 'ai' || typeof Battle3D === 'undefined') return;
+    var plan = Battle3D.planAiAnswer(q, state.difficulty);
+    state.aiTimer = setTimeout(function () {
+      state.aiTimer = null;
+      submitVersusSide(1, plan.value, null);
+    }, plan.delayMs);
   }
 
   function onTick() {
@@ -323,9 +421,27 @@
 
   function renderVersusCenter(forcePose) {
     var root = $('#vs-center-root');
-    if (!root || typeof Adventure === 'undefined') return;
+    if (!root) return;
     var s = state.session;
     if (!s) { root.innerHTML = ''; return; }
+    if (typeof Battle3D !== 'undefined') {
+      var q = Game.currentQuestion(s);
+      Battle3D.renderInto(root, {
+        qid: (q && q.id) || s.index,
+        a: s.players[0],
+        b: s.players[1],
+        totalQ: s.questions.length,
+        fx: state.battleFx,
+        pose: forcePose || null,
+        finished: s.finished,
+        winner: s.finished ? Game.summary(s).winner : null,
+        aiThinking: state.battleKind === 'ai' && !s.sideAnswered[1] && !s.questionWon && !s.finished,
+        charA: state.charA,
+        charB: state.charB
+      });
+      return;
+    }
+    if (typeof Adventure === 'undefined') return;
     var pose = forcePose || state.advPose || 'idle';
     if (!forcePose && pose === 'idle') {
       var combined = Math.max(s.players[0].correct, s.players[1].correct);
@@ -894,7 +1010,14 @@
 
   function renderVersusPlay(q) {
     state.advPose = 'idle';
+    state.battleFx = null;
     renderVersusCenter();
+
+    var s = state.session;
+    var nameA = $('.vs-name-a');
+    var nameB = $('.vs-name-b');
+    if (nameA) nameA.textContent = s.players[0].name;
+    if (nameB) nameB.textContent = s.players[1].name;
 
     var tname = topicName(q.topic) + ' · ' + typeLabel(q.type);
     $('#vs-topic-a').textContent = tname;
@@ -938,6 +1061,7 @@
     $('#vs-panel-b .vs-panel-inner').appendChild(sb);
     mountScratch(sb, { collapsed: true, height: 180 });
 
+    scheduleAiMove(q);
     updateHud();
   }
 
@@ -1048,6 +1172,7 @@
       s.lockedElapsedMs = result.elapsedMs;
       SFX.correct();
       panel.classList.add('got-ok');
+      setBattleFx(playerIndex, 'attack');
       fb.classList.add('ok', 'show');
       var secsWon = Game.formatSeconds(result.elapsedMs);
       if (result.pace === 'slow') {
@@ -1084,6 +1209,7 @@
 
     SFX.wrong();
     panel.classList.add('got-no');
+    setBattleFx(playerIndex, 'hit');
     fb.classList.add('no', 'show');
     fb.innerHTML = iconNo + ' <span>唔啱 · 對手仲可以搶答</span>';
     if (btnEl) btnEl.classList.add('wrong');
@@ -1112,6 +1238,7 @@
 
   function goNext() {
     SFX.click();
+    clearAiTimer();
     var s = state.session;
     Game.next(s);
     if (s.finished) {
@@ -1127,6 +1254,7 @@
       state.timerId = null;
     }
     stopPace();
+    clearAiTimer();
     var s = state.session;
     if (!s) return;
     s.finished = true;
@@ -1161,11 +1289,29 @@
       total: primary.total,
       players: sum.players
     });
+    if (s.mode === 'versus' && typeof Battle3D !== 'undefined') {
+      Battle3D.recordBattle({
+        topic: s.topic,
+        difficulty: s.difficulty,
+        mode: state.battleKind || 'pvp',
+        aChar: state.charA,
+        bChar: state.charB,
+        aName: sum.players[0].name,
+        bName: sum.players[1].name,
+        aScore: sum.players[0].score,
+        bScore: sum.players[1].score,
+        winner: sum.winner,
+        winnerChar: sum.winner == null ? null : (sum.winner === 0 ? state.charA : state.charB),
+        winnerName: sum.winner == null ? '平手' : sum.players[sum.winner].name,
+        winnerScore: sum.winner == null ? Math.max(sum.players[0].score, sum.players[1].score) : sum.players[sum.winner].score
+      });
+    }
 
     showScreen('screen-end');
     setPlayModeLayout('solo');
     $('#end-topic').textContent = topicName(s.topic) + ' · ' +
-      (s.isReviewMode ? '錯題重練' : (s.mode === 'versus' ? '雙人對賽' : '單人')) + ' · ' +
+      (s.isReviewMode ? '錯題重練' : (s.mode === 'versus'
+        ? (state.battleKind === 'ai' ? '對戰 AI' : '雙人對賽') : '單人')) + ' · ' +
       DIFF_NAME[s.difficulty] || s.difficulty;
 
     var hero = $('#end-body');
@@ -1208,10 +1354,10 @@
     );
   }
 
-  function reviewList(reviews, versus) {
+  function reviewList(reviews, names) {
     if (!reviews || !reviews.length) return '<p class="review-empty">今次冇錯題，好犀利！</p>';
     return '<ul class="review-list">' + reviews.map(function (r) {
-      var who = versus ? ((r.playerIndex === 0 ? '玩家 A' : '玩家 B') + ' · ') : '';
+      var who = names ? ((names[r.playerIndex] || '') + ' · ') : '';
       return '<li>' +
         '<div class="review-q">' + r.promptHtml + '</div>' +
         '<div class="review-line">' + who + '你的答案：' + givenText(r.given) + '</div>' +
@@ -1232,11 +1378,11 @@
     if (s.mode === 'versus') {
       var w = sum.winner;
       html += '<div class="vs-result">';
-      html += '<div class="side"><div class="pname">玩家 A</div><div class="sc" style="color:var(--player-a)">' +
+      html += '<div class="side"><div class="pname">' + Frac.escape(sum.players[0].name) + '</div><div class="sc" style="color:var(--player-a)">' +
         sum.players[0].score + '</div>';
       if (w === 0) html += '<div class="winner-tag">勝出</div>';
       html += statCards(sum.players[0]) + '</div>';
-      html += '<div class="side"><div class="pname">玩家 B</div><div class="sc" style="color:var(--player-b)">' +
+      html += '<div class="side"><div class="pname">' + Frac.escape(sum.players[1].name) + '</div><div class="sc" style="color:var(--player-b)">' +
         sum.players[1].score + '</div>';
       if (w === 1) html += '<div class="winner-tag">勝出</div>';
       html += statCards(sum.players[1]) + '</div></div>';
@@ -1245,7 +1391,7 @@
       html += '<div class="end-hero"><div class="big-score">' + sum.players[0].score + '</div><p>得分</p></div>';
       html += statCards(sum.players[0]);
     }
-    html += '<h2 class="section-title">再睇一眼</h2>' + reviewList(sum.reviews, s.mode === 'versus');
+    html += '<h2 class="section-title">再睇一眼</h2>' + reviewList(sum.reviews, s.mode === 'versus' ? [sum.players[0].name, sum.players[1].name] : null);
     return html;
   }
 
@@ -1255,6 +1401,7 @@
         SFX.click();
         state.topic = btn.getAttribute('data-topic');
         $$('[data-topic]').forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        renderBattleBoard();
       });
     });
     $$('[data-mode]').forEach(function (btn) {
@@ -1262,6 +1409,7 @@
         SFX.click();
         state.mode = btn.getAttribute('data-mode');
         $$('[data-mode]').forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        renderBattleSetup();
         var startBtn = $('#btn-start');
         if (startBtn) startBtn.textContent = state.mode === 'live' ? '開一場搶答 ▶' : '開始遊戲 ▶';
       });
@@ -1392,6 +1540,34 @@
         initHome();
       }
     });
+    $$('[data-btime]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        SFX.click();
+        state.battleSeconds = Number(btn.getAttribute('data-btime')) || 120;
+        $$('[data-btime]').forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        saveBattlePrefs();
+      });
+    });
+    document.addEventListener('click', function (e) {
+      var pick = e.target && e.target.closest ? e.target.closest('.b3d-char-btn') : null;
+      if (!pick) return;
+      SFX.click();
+      var side = pick.getAttribute('data-side');
+      var id = pick.getAttribute('data-char');
+      if (side === 'a') state.charA = id;
+      else state.charB = id;
+      saveBattlePrefs();
+      renderBattleSetup();
+    });
+    var clearBoardBtn = $('#btn-clear-battle-board');
+    if (clearBoardBtn) {
+      clearBoardBtn.addEventListener('click', function () {
+        if (confirm('確定清除對戰排行榜？')) {
+          if (typeof Battle3D !== 'undefined') Battle3D.clearBoard();
+          renderBattleBoard();
+        }
+      });
+    }
     document.addEventListener('pointerdown', function once() {
       SFX.resume();
       document.removeEventListener('pointerdown', once);

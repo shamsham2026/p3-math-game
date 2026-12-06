@@ -13,6 +13,7 @@
   <title>小三數學競技場</title>
   <link rel="stylesheet" href="css/styles.css?v=2" />
   <link rel="stylesheet" href="css/enhancements.css?v=4" />
+  <link rel="stylesheet" href="css/battle3d.css?v=1" />
 </head>
 <body class="ipad-ready">
   <div class="app">
@@ -52,6 +53,7 @@
             <div class="chip-group" role="group" aria-label="模式">
               <button type="button" class="chip selected" data-mode="solo">單人練習</button>
               <button type="button" class="chip" data-mode="versus">雙人對賽</button>
+              <button type="button" class="chip" data-mode="ai">🤖 對戰 AI</button>
               <button type="button" class="chip" data-mode="live">搶答模式</button>
             </div>
           </div>
@@ -67,10 +69,33 @@
           </div>
         </div>
 
+        <div class="card" id="battle-setup" hidden>
+          <h2 class="section-title">🥊 3D 對戰設定</h2>
+          <p class="b3d-pick-label"><span class="b3d-who">你</span> · 揀個 3D 角色</p>
+          <div class="b3d-pick-grid" id="char-pick-a" role="group" aria-label="你的角色"></div>
+          <p class="b3d-pick-label"><span class="b3d-who" id="char-pick-b-label">對手</span> · 揀個 3D 角色</p>
+          <div class="b3d-pick-grid" id="char-pick-b" role="group" aria-label="對手角色"></div>
+          <p class="b3d-pick-label">對戰時間</p>
+          <div class="chip-group" role="group" aria-label="對戰時間">
+            <button type="button" class="chip" data-btime="60">1 分鐘</button>
+            <button type="button" class="chip selected" data-btime="120">2 分鐘</button>
+            <button type="button" class="chip" data-btime="180">3 分鐘</button>
+          </div>
+          <p class="b3d-time-note">限時內同一題搶答：答啱先得分，連擊有加分；時間到就結算。</p>
+        </div>
+
         <div class="row actions">
           <button type="button" class="btn btn-primary" id="btn-start">開始遊戲 ▶</button>
           <button type="button" class="btn btn-ghost" id="btn-join-live">加入搶答</button>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <h2 class="section-title">🏆 對戰排行榜</h2>
+        <p class="b3d-board-meta" id="battle-board-sub">呢個課題嘅最高分對戰</p>
+        <ol class="b3d-board" id="battle-board"></ol>
+        <p class="b3d-king" id="battle-king"></p>
+        <button type="button" class="btn btn-ghost" id="btn-clear-battle-board" style="margin-top:.75rem;font-size:.85rem">清除排行榜</button>
       </div>
 
       <div class="card" style="margin-top:1rem">
@@ -329,6 +354,7 @@
   <script src="js/ntfy-bus.js"></script>
   <script src="js/cf-bus.js?v=1"></script>
   <script src="js/live.js?v=4"></script>
+  <script src="js/battle3d.js?v=1"></script>
   <script src="js/app.js?v=6"></script>
 </body>
 </html>
