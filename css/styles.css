@@ -1353,17 +1353,19 @@ body:has(#screen-play.active) {
   color: var(--muted);
 }
 .scratch-clear {
-  font-size: 0.7rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  padding: 0.2rem 0.55rem;
-  min-height: 28px;
+  padding: 0.35rem 0.9rem;
+  min-height: 44px;
+  min-width: 64px;
+  flex-shrink: 0;
   border-radius: 8px;
   border: 1px solid var(--card-border);
   background: rgba(255,255,255,.92);
   color: var(--text);
 }
-.scratch-toolbar { gap: 0.35rem; }
-.scratch-label { margin-right: auto; }
+.scratch-toolbar { gap: 0.35rem; flex-wrap: wrap; }
+.scratch-label { margin-right: auto; min-width: 0; }
 .scratch-canvas {
   display: block;
   width: 100%;
@@ -1927,10 +1929,11 @@ body:has(#screen-play.active) {
 .scratch-pad.is-collapsed .scratch-resize { display: none; }
 .scratch-toggle,
 .scratch-resize {
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-weight: 800;
-  min-height: 32px;
-  padding: 0.15rem 0.55rem;
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  flex-shrink: 0;
   border-radius: 8px;
   border: 1px solid var(--card-border);
   background: #fff;
