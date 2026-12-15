@@ -13,7 +13,7 @@
   'use strict';
 
   // ★★★ 部署之後換成真網址，例如 'https://arena-relay-xxxx.workers.dev' ★★★
-  var DEFAULT_BASE = 'https://arena-relay.junesham.workers.dev';
+  var DEFAULT_BASE = 'https://arena-relay.mysham.workers.dev';
   var POLL_INTERVAL_MS = 2000;
   var CONNECT_WATCHDOG_MS = 10000;
   var MAX_SEEN = 500;
