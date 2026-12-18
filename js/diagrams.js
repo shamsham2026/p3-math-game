@@ -702,10 +702,12 @@
     if (total <= 0) return '';
     var x = x0;
     var segs = '';
-    var colors = ['#bae6fd', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe'];
+    /* 塗色規則（Ueda 2026-12-18）：同一題分數圖入面塗色部分全部同一隻色，
+       全平台一致用鮮明橙色；ABCD 選項本身嘅顏色唔受影響。 */
+    var fillColor = '#f97316';
     parts.forEach(function (p, i) {
       var sw = Math.max(14, Math.round(w * p.value / total));
-      segs += '<rect x="' + x + '" y="' + y + '" width="' + sw + '" height="' + h + '" rx="4" fill="' + colors[i % colors.length] + '" stroke="#0369a1" stroke-width="2"/>' +
+      segs += '<rect x="' + x + '" y="' + y + '" width="' + sw + '" height="' + h + '" rx="4" fill="' + fillColor + '" stroke="#0369a1" stroke-width="2"/>' +
         '<text x="' + (x + sw / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" class="geo-dim-text">' + esc(p.label) + '</text>';
       x += sw;
     });
@@ -723,7 +725,7 @@
     var sw = w / n;
     var segs = '';
     for (var i = 0; i < n; i++) {
-      segs += '<rect x="' + (x0 + i * sw) + '" y="' + y + '" width="' + sw + '" height="' + h + '" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/>' +
+      segs += '<rect x="' + (x0 + i * sw) + '" y="' + y + '" width="' + sw + '" height="' + h + '" fill="#f97316" stroke="#0369a1" stroke-width="2"/>' +
         '<text x="' + (x0 + (i + 0.5) * sw) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" class="geo-dim-text">？</text>';
     }
     var svg = '<text x="160" y="30" text-anchor="middle" class="scale-title">' + esc(totalLabel || ('一共有 ' + total)) + '</text>' +
