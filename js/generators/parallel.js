@@ -84,8 +84,8 @@
       { p: '在同一平面上，兩條不相交的直線一定是平行線。', ok: true, pic: 'parallel-v' },
       { p: '方向不同、會相交的兩條直線互相平行。', ok: false, pic: 'meet' },
       { p: '平行線延長之後會相交。', ok: false, pic: 'parallel-h' },
-      { p: '兩條直線之間的距離處處相等，佢哋就係平行線。', ok: true, pic: 'parallel-s' },
-      { p: '一條直線同另一條直線垂直，佢哋一定互相平行。', ok: false, pic: 'cross' }
+      { p: '兩條直線之間的距離處處相等，它們就是平行線。', ok: true, pic: 'parallel-s' },
+      { p: '一條直線和另一條直線垂直，它們一定互相平行。', ok: false, pic: 'cross' }
     ];
     var it = U.pick(items);
     var prompt = GH.lead('判斷：' + it.p) + D.linePair(it.pic);
@@ -115,7 +115,7 @@
   }
 
   function genArrowMeaning() {
-    var prompt = GH.lead('兩條直線上的箭咀標記相同，表示這兩條線怎樣？') +
+    var prompt = GH.lead('兩條直線上的箭頭標記相同，表示這兩條線怎樣？') +
       D.linePair('parallel-h');
     return GH.choiceQ('parallel', prompt, 'par', [
       { value: 'par', label: '互相平行' },
@@ -141,7 +141,7 @@
         '<text x="40" y="93" class="geo-dim-text">乙</text>' +
         '<text x="252" y="150" class="geo-dim-text">丙</text>' +
         '</svg></div>';
-      ans = '甲乙'; ansLabel = '甲同乙';
+      ans = '甲乙'; ansLabel = '甲和乙';
     } else if (variant === 'v') {
       svg = '<div class="q-diagram"><svg viewBox="0 0 320 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三條直線">' +
         '<line x1="90" y1="30" x2="90" y2="140" class="geo-line"/>' +
@@ -151,7 +151,7 @@
         '<text x="142" y="20" class="geo-dim-text">乙</text>' +
         '<text x="252" y="150" class="geo-dim-text">丙</text>' +
         '</svg></div>';
-      ans = '甲乙'; ansLabel = '甲同乙';
+      ans = '甲乙'; ansLabel = '甲和乙';
     } else {
       svg = '<div class="q-diagram"><svg viewBox="0 0 320 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三條直線">' +
         '<line x1="40" y1="130" x2="200" y2="40" class="geo-line"/>' +
@@ -161,12 +161,12 @@
         '<text x="110" y="130" class="geo-dim-text">乙</text>' +
         '<text x="252" y="38" class="geo-dim-text">丙</text>' +
         '</svg></div>';
-      ans = '甲乙'; ansLabel = '甲同乙';
+      ans = '甲乙'; ansLabel = '甲和乙';
     }
-    return GH.choiceQ('parallel', GH.lead('下面三條直線中，邊兩條互相平行？') + svg, ans, [
-      { value: '甲乙', label: '甲同乙' },
-      { value: '甲丙', label: '甲同丙' },
-      { value: '乙丙', label: '乙同丙' }
+    return GH.choiceQ('parallel', GH.lead('下面三條直線中，哪兩條互相平行？') + svg, ans, [
+      { value: '甲乙', label: '甲和乙' },
+      { value: '甲丙', label: '甲和丙' },
+      { value: '乙丙', label: '乙和丙' }
     ], {
       answerHtml: ansLabel,
       meta: { unit: '3S1', kind: 'three-lines', parallel: true }
@@ -178,10 +178,10 @@
     var k1 = U.pick(['rect', 'para', 'trap']);
     var k2 = U.pick(['square', 'para', 'trap', 'tri']);
     var total = D.parallelPairCount(k1) + D.parallelPairCount(k2);
-    var prompt = GH.lead('下面兩個圖形加埋，一共有幾組互相平行的對邊？') +
+    var prompt = GH.lead('下面兩個圖形合起來，一共有多少組互相平行的對邊？') +
       '<div class="pic-pair"><div><p class="q-hint">圖甲</p>' + D.shapeSvg(k1, { arrows: true }) + '</div>' +
       '<div><p class="q-hint">圖乙</p>' + D.shapeSvg(k2, { arrows: true }) + '</div></div>' +
-      GH.hint('一個圖形一組一組咁數，再加埋。');
+      GH.hint('一個圖形一組一組地數，再相加。');
     return GH.fillQ('parallel', prompt, total, {
       placeholder: '輸入組數',
       meta: { unit: '3S1', kind: 'composite-count' }

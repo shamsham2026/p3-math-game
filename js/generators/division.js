@@ -101,7 +101,7 @@
     if (diff === 'easy') x = rem2();
     var prompt = GH.lead('計算（有餘數）：') +
       GH.expr(x.n + ' ÷ ' + x.d + ' ＝ ？') +
-      GH.hint('餘數要細過除數。');
+      GH.hint('餘數要小於除數。');
     return GH.remQ('div', prompt, x.q, x.r, {
       meta: { dividend: x.n, divisor: x.d, quotient: x.q, remainder: x.r, unit: '3N3' }
     });
@@ -143,7 +143,7 @@
     var x = diff === 'hard' ? exact3(diff) : exact2(diff);
     var who = GH.name();
     var stories = [
-      { t: '有 ' + x.n + ' 粒糖果，平均分給 ' + x.d + ' 位同學。每人得多少粒？', u: '粒' },
+      { t: '有 ' + x.n + ' 粒糖果，平均分給 ' + x.d + ' 位同學。每人得到多少粒？', u: '粒' },
       { t: who + '有 ' + x.n + ' 元，買了 ' + x.d + ' 本同樣的練習簿，剛好用完。每本售多少元？', u: '元' },
       { t: '花店有 ' + x.n + ' 朵花，每 ' + x.d + ' 朵紮成一束。可以紮成多少束？', u: '束' },
       { t: '書架有 ' + x.n + ' 本書，平均放在 ' + x.d + ' 層。每層有多少本？', u: '本' }
@@ -160,8 +160,8 @@
   function genWordRem(diff) {
     var x = diff === 'hard' ? rem3() : rem2();
     var stories = [
-      '有 ' + x.n + ' 個橙，每 ' + x.d + ' 個裝一袋。可以裝滿多少袋？還餘幾個？',
-      '三甲班有 ' + x.n + ' 位學生，每 ' + x.d + ' 人一組。可以分成多少組？還餘幾人？',
+      '有 ' + x.n + ' 個橙，每 ' + x.d + ' 個裝一袋。可以裝滿多少袋？還餘多少個？',
+      '三甲班有 ' + x.n + ' 位學生，每 ' + x.d + ' 人一組。可以分成多少組？還餘多少人？',
       GH.name() + '有 ' + x.n + ' 元，每本故事書售 ' + x.d + ' 元。最多可以買多少本？還餘多少元？'
     ];
     var prompt = GH.word(U.pick(stories)) + D.barGroups(x.n, x.d, '一共有 ' + x.n + '，每 ' + x.d + ' 個一組') + GH.hint('先填商，再填餘數。');
@@ -191,7 +191,7 @@
     var choices = U.mcChoices(best, est.options.filter(function (x) { return x !== best; }));
     var prompt = GH.lead(n + ' ÷ ' + d + ' 的結果最接近哪一個數？') +
       D.numberLine(Math.max(0, Math.floor((best - 3 * step) / step) * step), best + 3 * step, step,
-        est.options.map(function (v) { return v; }), { title: '數線：睇吓邊個數最接近' });
+        est.options.map(function (v) { return v; }), { title: '數線：看一看哪一個數最接近' });
     return GH.choiceQ('div', prompt, best, choices.map(function (c) {
       return { value: c.value, label: String(c.label) };
     }), {
@@ -217,7 +217,7 @@
       var x = rem3();
       var prompt = GH.lead('計算（專家，有餘數）：') +
         GH.expr(x.n + ' ÷ ' + x.d + ' ＝ ？') +
-        GH.hint('餘數要細過除數。');
+        GH.hint('餘數要小於除數。');
       return GH.remQ('div', prompt, x.q, x.r, {
         meta: { dividend: x.n, divisor: x.d, quotient: x.q, remainder: x.r, unit: '3N3' }
       });
@@ -236,8 +236,8 @@
       // 應用題：三位數有餘數
       var z = rem3();
       var stories = [
-        '有 ' + z.n + ' 個橙，每 ' + z.d + ' 個裝一袋。可以裝滿多少袋？還餘幾個？',
-        '三甲班有 ' + z.n + ' 位學生，每 ' + z.d + ' 人一組。可以分成多少組？還餘幾人？',
+        '有 ' + z.n + ' 個橙，每 ' + z.d + ' 個裝一袋。可以裝滿多少袋？還餘多少個？',
+        '三甲班有 ' + z.n + ' 位學生，每 ' + z.d + ' 人一組。可以分成多少組？還餘多少人？',
         GH.name() + '有 ' + z.n + ' 元，每本故事書售 ' + z.d + ' 元。最多可以買多少本？還餘多少元？'
       ];
       var prompt3 = GH.word(U.pick(stories)) + D.barGroups(z.n, z.d, '一共有 ' + z.n + '，每 ' + z.d + ' 個一組') + GH.hint('先填商，再填餘數。');
@@ -255,7 +255,7 @@
     var choices = U.mcChoices(best, est.options.filter(function (x) { return x !== best; }));
     var prompt4 = GH.lead(n + ' ÷ ' + d + ' 的結果最接近哪一個數？（專家）') +
       D.numberLine(Math.max(0, Math.floor((best - 3 * step) / step) * step), best + 3 * step, step,
-        est.options.map(function (v) { return v; }), { title: '數線：睇吓邊個數最接近' });
+        est.options.map(function (v) { return v; }), { title: '數線：看一看哪一個數最接近' });
     return GH.choiceQ('div', prompt4, best, choices.map(function (c) {
       return { value: c.value, label: String(c.label) };
     }), {

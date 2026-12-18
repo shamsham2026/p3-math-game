@@ -41,10 +41,10 @@
       expr = price + ' × ' + qty + ' + ' + extra;
       outerTpl = '{x} + ' + extra;
       explain = '可列式為 ' + expr + '，先算 ' + qty + ' 盒顏色筆共 ' + prod + ' 元，再加畫簿 ' + extra + ' 元，共 ' + ans + ' 元';
-      setup = name + '買咗 ' + qty + ' 盒每盒 ' + price + ' 元嘅顏色筆，再買咗一本 ' + extra + ' 元嘅畫簿';
-      ask = '共需付幾多蚊？';
-      what = '共需付幾多蚊';
-      whatWrong = ['買咗幾多盒顏色筆', '每盒顏色筆幾多蚊', '畫簿幾多蚊'];
+      setup = name + '買了 ' + qty + ' 盒每盒 ' + price + ' 元的顏色筆，再買了一本 ' + extra + ' 元的畫簿';
+      ask = '共需付多少元？';
+      what = '共需付多少元';
+      whatWrong = ['買了多少盒顏色筆', '每盒顏色筆多少元', '畫簿多少元'];
       return { setup: setup, ask: ask, what: what, whatWrong: whatWrong, expr: expr, ans: ans, unit: '元', a: price, b: qty, c: extra, prod: prod, outerTpl: outerTpl, explain: explain };
     }
     // paid - price × qty：有錢買顏色筆
@@ -56,10 +56,10 @@
     expr = paid + ' − ' + price + ' × ' + qty;
     outerTpl = paid + ' − {x}';
     explain = '可列式為 ' + expr + '，先算 ' + qty + ' 盒顏色筆共 ' + prod + ' 元，再算 ' + paid + ' − ' + prod + ' = ' + ans + ' 元';
-    setup = name + '有 ' + paid + ' 元，買咗 ' + qty + ' 盒每盒 ' + price + ' 元嘅顏色筆';
-    ask = '仲有幾多蚊？';
-    what = '仲有幾多蚊';
-    whatWrong = ['原來有幾多蚊', '買咗幾多盒顏色筆', '每盒顏色筆幾多蚊'];
+    setup = name + '有 ' + paid + ' 元，買了 ' + qty + ' 盒每盒 ' + price + ' 元的顏色筆';
+    ask = '還有多少元？';
+    what = '還有多少元';
+    whatWrong = ['原來有多少元', '買了多少盒顏色筆', '每盒顏色筆多少元'];
     return { setup: setup, ask: ask, what: what, whatWrong: whatWrong, expr: expr, ans: ans, unit: '元', a: price, b: qty, c: paid, prod: prod, outerTpl: outerTpl, explain: explain };
   }
 
@@ -81,10 +81,10 @@
       expr = c + ' − ' + price + ' × ' + qty;
       outerTpl = c + ' − {x}';
       explain = '可列式為 ' + expr + '，先算 ' + qty + ' 包糖共 ' + prod + ' 元，再算 ' + c + ' − ' + prod + ' = ' + ans + ' 元';
-      setup = name + '有 ' + c + ' 元，買咗 ' + qty + ' 包每包 ' + price + ' 元嘅糖';
-      ask = '仲有幾多蚊？';
-      what = '仲有幾多蚊';
-      whatWrong = ['原來有幾多蚊', '買咗幾多包糖', '每包糖幾多蚊'];
+      setup = name + '有 ' + c + ' 元，買了 ' + qty + ' 包每包 ' + price + ' 元的糖';
+      ask = '還有多少元？';
+      what = '還有多少元';
+      whatWrong = ['原來有多少元', '買了多少包糖', '每包糖多少元'];
       return { setup: setup, ask: ask, what: what, whatWrong: whatWrong, expr: expr, ans: ans, unit: '元', a: price, b: qty, c: c, prod: prod, outerTpl: outerTpl, explain: explain };
     }
     // price × qty + c：買餅加水
@@ -96,10 +96,10 @@
     expr = price + ' × ' + qty + ' + ' + c;
     outerTpl = '{x} + ' + c;
     explain = '可列式為 ' + expr + '，先算 ' + qty + ' 包餅共 ' + prod + ' 元，再加水 ' + c + ' 元，共 ' + ans + ' 元';
-    setup = name + '買咗 ' + qty + ' 包每包 ' + price + ' 元嘅餅，仲買咗一支 ' + c + ' 元嘅水';
-    ask = '共用咗幾多蚊？';
-    what = '共用咗幾多蚊';
-    whatWrong = ['買咗幾多包餅', '每包餅幾多蚊', '支水幾多蚊'];
+    setup = name + '買了 ' + qty + ' 包每包 ' + price + ' 元的餅，還買了一支 ' + c + ' 元的水';
+    ask = '共用了多少元？';
+    what = '共用了多少元';
+    whatWrong = ['買了多少包餅', '每包餅多少元', '一支水多少元'];
     return { setup: setup, ask: ask, what: what, whatWrong: whatWrong, expr: expr, ans: ans, unit: '元', a: price, b: qty, c: c, prod: prod, outerTpl: outerTpl, explain: explain };
   }
 
@@ -121,10 +121,10 @@
       expr = price + ' × ' + qty + ' + ' + c;
       outerTpl = '{x} + ' + c;
       explain = '可列式為 ' + expr + '，先算 ' + qty + ' 盒積木共 ' + prod + ' 元，再加運費 ' + c + ' 元，共 ' + ans + ' 元';
-      setup = name + '買咗 ' + qty + ' 盒每盒 ' + price + ' 元嘅積木，運費係 ' + c + ' 元';
-      ask = '連運費共需付幾多蚊？';
-      what = '連運費共需付幾多蚊';
-      whatWrong = ['買咗幾多盒積木', '每盒積木幾多蚊', '運費幾多蚊'];
+      setup = name + '買了 ' + qty + ' 盒每盒 ' + price + ' 元的積木，運費是 ' + c + ' 元';
+      ask = '連運費共需付多少元？';
+      what = '連運費共需付多少元';
+      whatWrong = ['買了多少盒積木', '每盒積木多少元', '運費多少元'];
       return { setup: setup, ask: ask, what: what, whatWrong: whatWrong, expr: expr, ans: ans, unit: '元', a: price, b: qty, c: c, prod: prod, outerTpl: outerTpl, explain: explain };
     }
     if (t === 2) {
@@ -137,10 +137,10 @@
       expr = paid + ' − ' + price + ' × ' + qty;
       outerTpl = paid + ' − {x}';
       explain = '可列式為 ' + expr + '，先算 ' + qty + ' 盒積木共 ' + prod + ' 元，再算 ' + paid + ' − ' + prod + ' = ' + ans + ' 元';
-      setup = name + '有 ' + paid + ' 元，買咗 ' + qty + ' 盒每盒 ' + price + ' 元嘅積木';
-      ask = '仲有幾多蚊？';
-      what = '仲有幾多蚊';
-      whatWrong = ['原來有幾多蚊', '買咗幾多盒積木', '每盒積木幾多蚊'];
+      setup = name + '有 ' + paid + ' 元，買了 ' + qty + ' 盒每盒 ' + price + ' 元的積木';
+      ask = '還有多少元？';
+      what = '還有多少元';
+      whatWrong = ['原來有多少元', '買了多少盒積木', '每盒積木多少元'];
       return { setup: setup, ask: ask, what: what, whatWrong: whatWrong, expr: expr, ans: ans, unit: '元', a: price, b: qty, c: paid, prod: prod, outerTpl: outerTpl, explain: explain };
     }
     // 顏色筆加畫簿（原有挑戰應用題）
@@ -164,7 +164,7 @@
     var D = global.Diagrams;
     var bar = D.barModel(
       [{ label: s.a + ' × ' + s.b, value: s.prod }, { label: String(s.c), value: Math.abs(s.c) }],
-      { title: '乘法部分同另一部分', totalLabel: '一共多少？' });
+      { title: '乘法部分和另一部分', totalLabel: '一共多少？' });
     return global.GH.fillQ(
       'muladd',
       global.GH.word(s.setup + '，' + s.ask) + bar,
@@ -184,20 +184,20 @@
     }));
     return GH.choiceQ(
       'muladd',
-      GH.word(s.setup + '，' + s.ask) + GH.lead('應該點列式？'),
+      GH.word(s.setup + '，' + s.ask) + GH.lead('應該怎樣列式？'),
       s.expr,
       choices,
       {
         guide: {
-          stepPromptHtml: '想列式，先諗吓邊部分要先計。乘加乘減要先計邊度？',
+          stepPromptHtml: '想列式，先想一想哪一部分要先計算。乘加乘減要先計算哪一部分？',
           stepType: 'mc',
           stepChoices: [
-            { value: 'mul', label: '先計乘法' },
-            { value: 'lr', label: '由左至右計' }
+            { value: 'mul', label: '先計算乘法' },
+            { value: 'lr', label: '由左至右計算' }
           ],
           stepAnswer: 'mul',
-          afterHintHtml: '對！要先計乘法部分，所以列式係 <strong>' + GH.esc(s.expr) + '</strong>。',
-          explainHtml: GH.esc(s.explain) + '，所以列式係 <strong>' + GH.esc(s.expr) + '</strong>。'
+          afterHintHtml: '對！要先計算乘法部分，所以列式是 <strong>' + GH.esc(s.expr) + '</strong>。',
+          explainHtml: GH.esc(s.explain) + '，所以列式是 <strong>' + GH.esc(s.expr) + '</strong>。'
         }
       }
     );
@@ -210,18 +210,18 @@
     }));
     return GH.choiceQ(
       'muladd',
-      GH.word(s.setup + '。') + GH.lead('呢題要計乜？'),
+      GH.word(s.setup + '。') + GH.lead('這道題要計算甚麼？'),
       s.what,
       choices,
       {
         guide: {
-          stepPromptHtml: '睇吓題目：邊樣嘢係題目畀你嘅數，邊樣嘢係未知、要計出嚟嘅？',
+          stepPromptHtml: '看一看題目：哪一項是題目給出的數，哪一項是未知、要計算出來的？',
           stepType: 'mc',
           stepChoices: [{ value: s.what, label: s.what }].concat(s.whatWrong.slice(0, 2).map(function (w) {
             return { value: w, label: w };
           })),
           stepAnswer: s.what,
-          afterHintHtml: '對！呢題要計嘅係「' + GH.esc(s.what) + '」。',
+          afterHintHtml: '對！這道題要計算的是「' + GH.esc(s.what) + '」。',
           explainHtml: GH.esc(s.explain)
         }
       }
@@ -289,25 +289,25 @@
     }
     return GH.choiceQ(
       'muladd',
-      GH.lead('計算 <strong>' + exprText + '</strong> 時，應該先計邊一部分？'),
+      GH.lead('計算 <strong>' + exprText + '</strong> 時，應該先計算哪一部分？'),
       correct,
       [
         { value: correct, label: correct },
         { value: d1, label: d1 },
         { value: d2, label: d2 },
-        { value: 'any', label: '由左至右隨便計' }
+        { value: 'any', label: '由左至右隨意計算' }
       ],
       {
         guide: {
-          stepPromptHtml: '呢條式同時有 <strong>×</strong> 同 <strong>＋／－</strong>，規則係「先乘後加減」定係「由左至右」？',
+          stepPromptHtml: '這道算式同時有 <strong>×</strong> 和 <strong>＋／－</strong>，規則是「先乘後加減」，還是「由左至右」？',
           stepType: 'mc',
           stepChoices: [
-            { value: 'mul', label: '先計乘法部分' },
+            { value: 'mul', label: '先計算乘法部分' },
             { value: 'lr', label: '一律由左至右計算' }
           ],
           stepAnswer: 'mul',
-          afterHintHtml: '對了！要先計乘法 <strong>' + GH.esc(correct) + '</strong>。',
-          explainHtml: '乘加乘減要「先乘後加減」，所以先計 ' + GH.esc(correct) + '。'
+          afterHintHtml: '對了！要先計算乘法 <strong>' + GH.esc(correct) + '</strong>。',
+          explainHtml: '乘加乘減要「先乘後加減」，所以先計算 ' + GH.esc(correct) + '。'
         }
       }
     );
@@ -318,17 +318,17 @@
     var GH = global.GH;
     var t = U.randInt(1, 4);
     if (t === 1) {
-      return GH.tfQ('muladd', GH.lead('算式 6 + 2 × 3 要先計 6 + 2。'), false);
+      return GH.tfQ('muladd', GH.lead('算式 6 + 2 × 3 要先計算 6 + 2。'), false);
     }
     if (t === 2) {
-      return GH.tfQ('muladd', GH.lead('算式 6 + 2 × 3 要先計 2 × 3。'), true);
+      return GH.tfQ('muladd', GH.lead('算式 6 + 2 × 3 要先計算 2 × 3。'), true);
     }
     if (t === 3) {
       var a = U.randInt(3, 9), b = U.randInt(2, 9);
       var c = a * b + U.randInt(8, 40);
-      return GH.tfQ('muladd', GH.lead('算式 ' + c + ' − ' + a + ' × ' + b + ' 如果由左至右計，答案會一樣。'), false);
+      return GH.tfQ('muladd', GH.lead('算式 ' + c + ' − ' + a + ' × ' + b + ' 如果由左至右計算，答案會一樣。'), false);
     }
-    return GH.tfQ('muladd', GH.lead('乘加乘減嘅算式，要先計乘法，再計加減。'), true);
+    return GH.tfQ('muladd', GH.lead('乘加乘減的算式，要先計算乘法，再計算加減。'), true);
   }
 
   function orderPickMuladd(diff) {
@@ -354,7 +354,7 @@
     ];
     return GH.choiceQ(
       'muladd',
-      GH.lead('以下邊條式要先計括號入面？'),
+      GH.lead('以下哪一道算式要先計算括號裏面？'),
       exprText,
       [
         { value: exprText, label: exprText },
@@ -364,15 +364,15 @@
       ],
       {
         guide: {
-          stepPromptHtml: '四條式入面，邊條有圓括號 <strong>( )</strong>？',
+          stepPromptHtml: '四道算式中，哪一道有圓括號 <strong>( )</strong>？',
           stepType: 'mc',
           stepChoices: [
-            { value: 'br', label: '有括號嗰條' },
-            { value: 'no', label: '冇括號嗰啲' }
+            { value: 'br', label: '有括號的那一道' },
+            { value: 'no', label: '沒有括號的那些' }
           ],
           stepAnswer: 'br',
-          afterHintHtml: '對！得 <strong>' + GH.esc(exprText) + '</strong> 有括號，要先計括號入面。',
-          explainHtml: '只有 ' + GH.esc(exprText) + ' 有圓括號，所以要先計括號入面；其餘三條冇括號，按運算次序計。'
+          afterHintHtml: '對！只有 <strong>' + GH.esc(exprText) + '</strong> 有括號，要先計算括號裏面。',
+          explainHtml: '只有 ' + GH.esc(exprText) + ' 有圓括號，所以要先計算括號裏面；其餘三道沒有括號，按運算次序計算。'
         }
       }
     );
@@ -382,25 +382,25 @@
     var GH = global.GH;
     return GH.choiceQ(
       'muladd',
-      GH.lead('以下邊個講法啱？'),
+      GH.lead('以下哪一個說法正確？'),
       'mul',
       [
-        { value: 'mul', label: '乘法要先計，再計加減' },
-        { value: 'add', label: '加減要先計，再計乘法' },
-        { value: 'lr', label: '一律由左至右計' },
-        { value: 'last', label: '乘法永遠最後計' }
+        { value: 'mul', label: '乘法要先計算，再計算加減' },
+        { value: 'add', label: '加減要先計算，再計算乘法' },
+        { value: 'lr', label: '一律由左至右計算' },
+        { value: 'last', label: '乘法永遠最後計算' }
       ],
       {
         guide: {
-          stepPromptHtml: '乘加乘減嘅運算次序係咩？',
+          stepPromptHtml: '乘加乘減的運算次序是甚麼？',
           stepType: 'mc',
           stepChoices: [
             { value: 'mul', label: '先乘後加減' },
-            { value: 'lr', label: '由左至右計' }
+            { value: 'lr', label: '由左至右計算' }
           ],
           stepAnswer: 'mul',
           afterHintHtml: '對！乘加乘減要「先乘後加減」。',
-          explainHtml: '運算次序：有括號先計括號入面；冇括號先乘除、後加減；同級就由左至右。'
+          explainHtml: '運算次序：有括號先計算括號裏面；沒有括號先乘除、後加減；同級就由左至右。'
         }
       }
     );
@@ -526,10 +526,10 @@
       var exprText = a + ' × ' + b + ' + ' + c + ' × ' + d;
       var bar = global.Diagrams.barModel(
         [{ label: a + ' × ' + b, value: p1 }, { label: c + ' × ' + d, value: p2 }],
-        { title: '兩部分都要先計乘法', totalLabel: '一共多少？' });
+        { title: '兩部分都要先計算乘法', totalLabel: '一共多少？' });
       return GH.fillQ('muladd',
         GH.lead('計算下列算式（專家）：') + GH.expr(exprText + ' = ?') + bar +
-        GH.hint('先計兩個乘法，再加埋。'),
+        GH.hint('先計算兩個乘法，再相加。'),
         ans, {
           guide: {
             stepPromptHtml: '有兩個乘法部分，先算 <strong>' + a + ' × ' + b + '</strong> 是多少？',
@@ -554,7 +554,7 @@
       var expr2 = a2 + ' × ' + b2 + ' − ' + c2 + ' × ' + d2;
       return GH.fillQ('muladd',
         GH.lead('計算下列算式（專家）：') + GH.expr(expr2 + ' = ?') +
-        GH.hint('先計兩個乘法，再相減。'),
+        GH.hint('先計算兩個乘法，再相減。'),
         ans2, { placeholder: '輸入答案' });
     }
     // 應用題：兩位數 × 一位數乘減，乘法喺後方，數字較大

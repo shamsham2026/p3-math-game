@@ -224,7 +224,7 @@
       b: labB + ' 較早',
       same: '兩個時間相同'
     };
-    var prompt = GH.lead('邊個時間較早？') +
+    var prompt = GH.lead('哪一個時間較早？') +
       GH.expr('甲：' + D.timeDigital(a.h, a.m)) +
       GH.expr('乙：' + GH.esc(labB)) +
       '<div class="pic-pair"><div><p class="q-hint">甲</p>' + D.analogClock(a.h, a.m) + '</div>' +
@@ -281,7 +281,7 @@
         return '<div><p class="q-hint">' + names[idx] + '</p>' + D.analogClock(c.h, c.m) + '</div>';
       }).join('') + '</div>';
       return GH.choiceQ('time24',
-        GH.lead('下面三個時間，邊個最遲？（專家）') + clocks,
+        GH.lead('下面三個時間，哪一個最晚？（專家）') + clocks,
         names[latest], labels, {
           answerHtml: GH.esc(names[latest] + '：' + U.timeText(cs[latest].h, cs[latest].m)),
           meta: { unit: '3M4', kind: 'latest' }
@@ -295,7 +295,7 @@
         D.analogClock(c.h === 24 ? 0 : c.h, c.m) + '</div>';
       var prompt = GH.lead('把下面的時間寫成 24 小時報時制（專家）。') +
         GH.expr(GH.esc(info.label)) + clock +
-        GH.hint('上午 12 時係 00:xx，下午 12 時係 12:xx，唔好調轉。');
+        GH.hint('上午 12 時是 00:xx，下午 12 時是 12:xx，不要弄反。');
       return GH.timeQ('time24', prompt, c.h, c.m, { meta: { unit: '3M4', h: c.h, m: c.m } });
     }
     // 24→12：三個易混選項，全部係同一小時唔同上下午／補零

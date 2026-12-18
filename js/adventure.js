@@ -48,7 +48,7 @@
     return (
       '<span class="bean-frame' + (sad ? ' bean-frame--sad' : '') + '">' +
       '<img class="bean-img ' + (extraClass || '') + '" src="' + beanFile(who, pose) + '" alt="" />' +
-      (sad ? '<span class="bean-sad-label">唔開心</span>' : '') +
+      (sad ? '<span class="bean-sad-label">不開心</span>' : '') +
       '</span>'
     );
   }
@@ -153,7 +153,7 @@
       beanImg('boy', 'cheer', 'bean-home') +
       beanImg('girl', 'cheer', 'bean-home') +
       '</span>' +
-      '<div class="home-caption">我哋等你一齊嚟闖關！</div>' +
+      '<div class="home-caption">我們等你一起來闖關！</div>' +
       '</div></div>'
     );
   }

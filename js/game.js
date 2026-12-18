@@ -22,16 +22,16 @@
 
   var HINTS = {
     mul: '用直式對齊數位，記得進位。',
-    div: '除數是一位數；餘數一定細過除數。',
-    brackets: '見到圓括號 ( )，一定要先算括號入面的部分！',
-    muladd: '乘加、乘減混合計算要「先乘後加減」，唔好由左至右亂算！',
+    div: '除數是一位數；餘數一定小於除數。',
+    brackets: '看到圓括號 ( )，一定要先計算括號裏面的部分！',
+    muladd: '乘加、乘減混合計算要「先乘後加減」，不要由左至右亂算！',
     weight: '1 公斤 = 1000 克，先換成同一單位再比較。',
     time24: '下午加 12；午夜是 00:00，正午是 12:00。',
     parallel: '平行線不相交，而且距離處處相等。',
-    para: '兩組對邊分別平行。正方形同長方形都係平行四邊形。',
-    triangle: '先睇邊長有幾多條相等，再睇有冇直角符號。',
-    solids: '先睇底面係咩形狀，再睇係柱體定錐體。',
-    cross: '混合題要分兩步諗：先睇題目要計邊兩樣嘢，再決定次序。'
+    para: '兩組對邊分別平行。正方形和長方形都是平行四邊形。',
+    triangle: '先看邊長有多少條相等，再看有沒有直角符號。',
+    solids: '先看底面是甚麼形狀，再看是柱體還是錐體。',
+    cross: '混合題要分兩步想：先看題目要計算哪兩樣東西，再決定次序。'
   };
 
   function targetSeconds(topic, difficulty) {
@@ -176,7 +176,7 @@
       answerHtml: q.answerHtml || '',
       hint: (q.guide && q.guide.explainHtml)
         ? q.guide.explainHtml.replace(/<[^>]+>/g, '')
-        : (HINTS[q.topic] || '再睇一次題目。'),
+        : (HINTS[q.topic] || '再看一次題目。'),
       pairs: tablePairs(q)
     });
   }

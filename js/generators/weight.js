@@ -20,7 +20,7 @@
   }
 
   var OBJECTS = [
-    { name: '一枝鉛筆', unit: 'g', sensible: '8 克', silly: ['8 公斤', '80 公斤', '800 公斤'] },
+    { name: '一支鉛筆', unit: 'g', sensible: '8 克', silly: ['8 公斤', '80 公斤', '800 公斤'] },
     { name: '一個蘋果', unit: 'g', sensible: '200 克', silly: ['200 公斤', '2 公斤', '20 公斤'] },
     { name: '一本數學課本', unit: 'g', sensible: '300 克', silly: ['300 公斤', '3 公斤', '30 公斤'] },
     { name: '一枚迴紋針', unit: 'g', sensible: '1 克', silly: ['1 公斤', '10 公斤', '100 公斤'] },
@@ -81,7 +81,7 @@
 
   function genUnit() {
     var o = U.pick(OBJECTS);
-    var prompt = GH.lead('記錄「' + o.name + '」的重量，用哪個單位較適合？') +
+    var prompt = GH.lead('記錄「' + o.name + '」的重量，用哪一個單位較適合？') +
       D.balance(o.name, '？', 'ask');
     return GH.choiceQ('weight', prompt, o.unit, [
       { value: 'g', label: '克（g）' },
@@ -97,9 +97,9 @@
     var choices = [{ value: o.sensible, label: o.sensible }].concat(o.silly.map(function (s) {
       return { value: s, label: s };
     }));
-    var prompt = GH.lead(o.name + '的重量，哪個較合理？') +
+    var prompt = GH.lead(o.name + '的重量，哪一個較合理？') +
       D.balance(o.name, '1 公斤', 'ask') +
-      GH.hint('克用來記較輕的物件，公斤用來記較重的物件。');
+      GH.hint('克用來記錄較輕的物件，公斤用來記錄較重的物件。');
     return GH.choiceQ('weight', prompt, o.sensible, choices, {
       meta: { unit: '3M5', kind: 'sensible' }
     });
@@ -190,7 +190,7 @@
     if (diff === 'easy') have = U.pick([200, 500]);
     var need = target - have;
     var prompt = GH.lead('左邊是 ' + (target / 1000) + ' 公斤，右邊現在有 ' + have +
-      ' 克。要令天平平衡，右邊還要加多少克？') +
+      ' 克。要使天平平衡，右邊還要加多少克？') +
       D.balance((target / 1000) + ' 公斤', have + ' 克', 'left');
     return GH.fillQ('weight', prompt, need, {
       unitText: '克',
@@ -273,7 +273,7 @@
       var prompt = GH.lead('計算總重量（專家），答案用克表示：') +
         GH.expr(fmt(kg, g1) + ' ＋ ' + add + ' 克 − ' + sub + ' 克 ＝ ？ 克') +
         D.balance(fmt(kg, g1), add + ' 克', 'ask') +
-        GH.hint('先換成同一單位（克）再計。');
+        GH.hint('先換成同一單位（克）再計算。');
       return GH.fillQ('weight', prompt, total, {
         unitText: '克', placeholder: '輸入克數',
         meta: { unit: '3M5', grams: total, kind: 'add2' }
@@ -297,7 +297,7 @@
     if (a === bG) bG += 250;
     var diff = Math.abs(a - bG);
     var heavier = a > bG ? '左邊' : '右邊';
-    var prompt = GH.lead(fmt(aKg, aG) + ' 同 ' + bG + ' 克，邊個重啲？重幾多克？') +
+    var prompt = GH.lead(fmt(aKg, aG) + ' 和 ' + bG + ' 克，哪一個較重？重多少克？') +
       D.balance(fmt(aKg, aG), bG + ' 克', 'ask') +
       GH.hint('先換成克，再比較。');
     return GH.fillQ('weight', prompt, diff, {

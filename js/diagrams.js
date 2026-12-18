@@ -631,7 +631,7 @@
   }
 
   /**
-   * 3S2 木棒圖：每組三支木棒，上面一列係兩條短邊加埋，
+   * 3S2 木棒圖：每組三支木棒，上面一列係兩條短邊相加，
    * 下面一列係最長邊；上面短過下面，就拼唔成三角形。
    * sets: [{ label: '3、4、8 cm', a: 3, b: 4, c: 8 }, ...]
    */
@@ -639,7 +639,7 @@
     var x0 = 82, sc = 15, y0 = 30, rowH = 46;
     var h = y0 + sets.length * rowH + 6;
     var svg = '<rect x="8" y="6" width="10" height="10" fill="#0284c7"/>' +
-      '<text x="22" y="15" style="font-size:11px;font-weight:700;fill:#0f2942">兩條短邊加埋</text>' +
+      '<text x="22" y="15" style="font-size:11px;font-weight:700;fill:#0f2942">兩條短邊相加</text>' +
       '<rect x="148" y="6" width="10" height="10" fill="#059669"/>' +
       '<text x="162" y="15" style="font-size:11px;font-weight:700;fill:#0f2942">最長邊</text>';
     sets.forEach(function (s, i) {

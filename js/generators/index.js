@@ -98,7 +98,7 @@
       // 因為 tf 嘅 accept 用 !!v 判斷，'false' 字串係 truthy，會判錯）。
       return Object.assign({}, q, {
         choices: [
-          { value: true, label: '✓ 啱' },
+          { value: true, label: '✓ 對' },
           { value: false, label: '✗ 錯' }
         ]
       });

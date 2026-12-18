@@ -44,7 +44,7 @@
     });
     var names = choices.filter(function (c) { return answer.indexOf(c.value) >= 0; }).map(function (c) { return c.label; });
     var prompt = GH.lead('選出所有平行四邊形。（可選多於一個）') +
-      GH.hint('選完再撳提交。');
+      GH.hint('選完再按「提交」。');
     return GH.multiQ('para', prompt, answer, choices, GH.esc(names.join('、')), {
       choiceLayout: 'shapes',
       meta: {
@@ -165,11 +165,11 @@
   }
 
   function genIncludeSquare() {
-    var prompt = GH.lead('老師說：「選出所有平行四邊形。」圖中有正方形和長方形。下面哪句正確？') +
+    var prompt = GH.lead('老師說：「選出所有平行四邊形。」圖中有正方形和長方形。下面哪一句正確？') +
       '<div class="mini-row">' + D.shapeCard('square', '正方形') + D.shapeCard('rect', '長方形') + D.shapeCard('para', '平行四邊形') + '</div>';
     return GH.choiceQ('para', prompt, 'all', [
       { value: 'all', label: '三個都要選' },
-      { value: 'only', label: '只選沒有直角的那個' },
+      { value: 'only', label: '只選沒有直角的那一個' },
       { value: 'none', label: '正方形和長方形都不要選' }
     ], {
       answerHtml: '三個都要選',
@@ -186,7 +186,7 @@
     var lengths = { 0: ab + ' cm', 1: ad + ' cm' };
     var prompt = GH.lead('下面是一個平行四邊形，AB 長 ' + ab + ' cm，AD 長 ' + ad + ' cm。它的周界是多少厘米？') +
       D.shapeSvg('para', { letters: ['A', 'B', 'C', 'D'], lengths: lengths }) +
-      GH.hint('平行四邊形對邊相等，周界 = 兩條鄰邊加埋再 × 2。');
+      GH.hint('平行四邊形對邊相等，周界 = 兩條鄰邊相加再 × 2。');
     return GH.fillQ('para', prompt, ans, {
       unitText: '厘米', placeholder: '輸入周界',
       meta: { unit: '3S1', kind: 'perimeter', ab: ab, ad: ad }
@@ -206,7 +206,7 @@
     var lengths = askAB ? { 1: ad + ' cm' } : { 0: ab + ' cm' };
     var prompt = GH.lead('平行四邊形的周界是 ' + per + ' cm，邊 ' + knownName + ' 長 ' + known + ' cm。邊 ' + ask + ' 長多少厘米？') +
       D.shapeSvg('para', { letters: ['A', 'B', 'C', 'D'], lengths: lengths }) +
-      GH.hint('周界 ÷ 2 = 兩條鄰邊加埋，再減返已知嗰條邊。');
+      GH.hint('周界 ÷ 2 = 兩條鄰邊相加，再減去已知那條邊。');
     return GH.fillQ('para', prompt, ans, {
       unitText: '厘米', placeholder: '輸入長度',
       meta: { unit: '3S1', kind: 'missing-side', ab: ab, ad: ad }

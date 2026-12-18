@@ -23,7 +23,7 @@
       : (spec.eqSides === '2' ? '只有 2 條邊相等' : '3 條邊都不相等');
     var rightDesc = spec.hasRight === 'yes' ? '有 1 個直角' : '沒有直角';
     return {
-      stepPromptHtml: '先觀察這個三角形的邊長：有幾條邊長度相等？',
+      stepPromptHtml: '先觀察這個三角形的邊長：有多少條邊長度相等？',
       stepType: 'mc',
       stepChoices: [
         { value: '3', label: '3 條邊都相等' },
@@ -31,7 +31,7 @@
         { value: '0', label: '3 條邊都不相等' }
       ],
       stepAnswer: spec.eqSides,
-      afterHintHtml: '對了，它<strong>' + sideDesc + '</strong>！再看看圖中有沒有直角符號（這個三角形<strong>' + rightDesc + '</strong>），所以它最準確叫作什麼三角形？',
+      afterHintHtml: '對了，它<strong>' + sideDesc + '</strong>！再看看圖中有沒有直角符號（這個三角形<strong>' + rightDesc + '</strong>），所以它最準確的名稱是甚麼三角形？',
       explainHtml: '因為它<strong>' + sideDesc + '</strong>，而且<strong>' + rightDesc + '</strong>，所以是<strong>' + spec.name + '</strong>。'
     };
   }
@@ -53,7 +53,7 @@
 
     return GH.choiceQ(
       'triangle',
-      GH.lead('觀察下圖，這是一個什麼三角形？') + svg,
+      GH.lead('觀察下圖，這是一個甚麼三角形？') + svg,
       spec.name,
       choices,
       { guide: makeTriGuide(spec) }
@@ -65,7 +65,7 @@
     var D = global.Diagrams;
     var spec = U.pick(TRI_TYPES);
     var angle = U.pick([0, 35, 90, 135, 180, 225, 270, 315]);
-    var prompt = GH.lead('觀察下圖，呢個三角形有幾條邊長度相等？') +
+    var prompt = GH.lead('觀察下圖，這個三角形有多少條邊長度相等？') +
       D.triangleSvg(spec.id, { rotate: angle, showMarks: true });
     return GH.fillQ('triangle', prompt, Number(spec.eqSides), {
       placeholder: '輸入條數',
@@ -78,13 +78,13 @@
     var spec = U.pick(TRI_TYPES);
     var angle = U.pick([0, 35, 90, 135, 180, 225, 270, 315]);
     var ok = spec.hasRight === 'yes';
-    var prompt = GH.lead('觀察下圖，呢個三角形有冇直角？') +
+    var prompt = GH.lead('觀察下圖，這個三角形有沒有直角？') +
       D.triangleSvg(spec.id, { rotate: angle, showMarks: true });
     return GH.choiceQ('triangle', prompt, ok ? 'yes' : 'no', [
       { value: 'yes', label: '有直角' },
-      { value: 'no', label: '冇直角' }
+      { value: 'no', label: '沒有直角' }
     ], {
-      answerHtml: ok ? '有直角' : '冇直角',
+      answerHtml: ok ? '有直角' : '沒有直角',
       meta: { unit: '3S2', kind: 'has-right' }
     });
   }
@@ -173,25 +173,25 @@
           q: '等邊三角形有 3 條邊相等，所以它一定有直角。',
           ans: false,
           pic: 'equilateral', rot: 0,
-          explain: '等邊三角形的 3 隻角都係 60°，沒有直角；邊相等唔等於有直角。'
+          explain: '等邊三角形的 3 個角都是 60°，沒有直角；邊相等不等於有直角。'
         },
         {
           q: '不等邊三角形一定沒有直角。',
           ans: false,
           pic: 'scalene', rot: 0,
-          explain: '不等邊只係講 3 條邊長度唔同，一個不等邊三角形都可以有直角（例如 3 cm、4 cm、5 cm）。'
+          explain: '不等邊只是說 3 條邊長度不同，一個不等邊三角形也可以有直角（例如 3 cm、4 cm、5 cm）。'
         },
         {
           q: '等腰三角形至少有兩條邊相等。',
           ans: true,
           pic: 'isosceles', rot: 0,
-          explain: '等腰三角形的定義就係至少有兩條邊相等。'
+          explain: '等腰三角形的定義就是至少有兩條邊相等。'
         },
         {
           q: '一個三角形可以同時有兩個直角。',
           ans: false,
           pic: 'right', rot: 0,
-          explain: '三角形三隻角加埋係 180°，兩個直角已經係 180°，第三隻角就唔存在。'
+          explain: '三角形三個角的和是 180°，兩個直角已經是 180°，第三個角就不存在。'
         }
       ];
       var item = U.pick(relPool);
@@ -269,7 +269,7 @@
       return GH.fillQ('triangle',
         GH.lead('下面三角形的三條邊分別長 ' + a + ' cm、' + b + ' cm、' + c + ' cm。它的周界是多少厘米？（專家）') +
         D.labelledTriangle(a, b, c) +
-        GH.hint('周界 = 三條邊長度加埋。'),
+        GH.hint('周界 = 三條邊的長度相加。'),
         per, {
           unitText: '厘米', placeholder: '輸入周界',
           meta: { unit: '3S2', kind: 'perimeter' }

@@ -87,7 +87,7 @@
         return new Promise(function (resolve, reject) {
           var tried = 0;
           function tryNext() {
-            if (tried >= urls.length) return reject(new Error('所有連線伺服器都連唔到'));
+            if (tried >= urls.length) return reject(new Error('所有連線伺服器都連接不到'));
             var url = urls[tried++];
             var c;
             try {
@@ -150,7 +150,7 @@
         return new Promise(function (resolve, reject) {
           bus = global.createNtfyBus(room, {
             onConnect: function () { resolve(); },
-            onError: function (e) { reject(e || new Error('連唔到 ntfy')); }
+            onError: function (e) { reject(e || new Error('連接不到 ntfy')); }
           });
           bus.onMessage(onMsg);
         });
@@ -172,7 +172,7 @@
         return new Promise(function (resolve, reject) {
           bus = global.createCfBus(room, {
             onConnect: function () { resolve(); },
-            onError: function (e) { reject(e || new Error('連唔到中轉伺服器')); }
+            onError: function (e) { reject(e || new Error('連接不到中轉伺服器')); }
           });
           bus.onMessage(onMsg);
         });
@@ -329,7 +329,7 @@
         return link.connect(BROKERS, onMessage).then(function () {
           link.subscribe(topic() + '/player/+');
           state.questions = global.Topics.generateLiveRound(state.topicId, state.count, state.diff);
-          if (!state.questions.length) throw new Error('呢個課題暫時出唔到搶答題');
+          if (!state.questions.length) throw new Error('這個課題暫時無法產生搶答題');
           link.publish(topic() + '/host', {
             type: 'lobby',
             room: state.room,
@@ -476,8 +476,8 @@
     return {
       state: state,
       join: function () {
-        if (!state.room) return Promise.reject(new Error('請輸入房號'));
-        if (!state.name) return Promise.reject(new Error('請輸入你嘅名'));
+        if (!state.room) return Promise.reject(new Error('請輸入房間編號'));
+        if (!state.name) return Promise.reject(new Error('請輸入你的名字'));
         return link.connect(BROKERS, onMessage).then(function () {
           link.subscribe(topic() + '/host');
           link.publish(topic() + '/player/' + state.playerId, {
@@ -553,7 +553,7 @@
     if (!el) return;
     el.innerHTML = '';
     if (typeof global.qrcode === 'undefined') {
-      el.textContent = 'QR 碼元件未載入，請用房號加入';
+      el.textContent = 'QR 碼元件未載入，請用房間編號加入';
       return;
     }
     try {
@@ -564,12 +564,12 @@
       var img = el.querySelector('img');
       if (img) img.style.width = '100%';
     } catch (e) {
-      el.textContent = 'QR 碼產生失敗，請用房號加入';
+      el.textContent = 'QR 碼產生失敗，請用房間編號加入';
     }
   }
 
   function leaderboardHtml(board, highlightId) {
-    if (!board || !board.length) return '<p class="live-empty">暫時未有人作答</p>';
+    if (!board || !board.length) return '<p class="live-empty">暫時還沒有人作答</p>';
     var medal = ['🥇', '🥈', '🥉'];
     var html = '<ol class="live-board-list">';
     board.forEach(function (row) {
@@ -608,7 +608,7 @@
       var startBtn = document.getElementById('btn-live-start');
       startBtn.disabled = state.players.length === 0;
       document.getElementById('live-status').textContent =
-        state.error ? ('連線失敗：' + state.error) : (state.players.length ? '可以開始喇！' : '已開房，等學生加入…');
+        state.error ? ('連線失敗：' + state.error) : (state.players.length ? '可以開始了！' : '已建立房間，等學生加入…');
     } else if (state.phase === 'question') {
       showPhase('screen-live-host', 'question');
       var q = state.questions[state.index];
@@ -627,14 +627,14 @@
       html += '<ul class="live-results">';
       r.results.forEach(function (res) {
         html += '<li><span class="live-name">' + esc(res.name) + '</span>' +
-          '<span>' + (res.answered ? (res.correct ? '✓ 答啱' : '✗ 答錯') : '未作答') + '</span>' +
+          '<span>' + (res.answered ? (res.correct ? '✓ 答對' : '✗ 答錯') : '未作答') + '</span>' +
           '<span class="live-score">+' + res.points + ' 分</span></li>';
       });
       html += '</ul>';
       document.getElementById('live-reveal').innerHTML = html;
       document.getElementById('live-board').innerHTML = leaderboardHtml(r.leaderboard);
       document.getElementById('btn-live-next').textContent =
-        state.index + 1 >= state.questions.length ? '睇總成績' : '下一題';
+        state.index + 1 >= state.questions.length ? '看總成績' : '下一題';
     } else if (state.phase === 'end') {
       showPhase('screen-live-host', 'end');
       document.getElementById('live-final-board').innerHTML = leaderboardHtml(state.leaderboard);
@@ -645,9 +645,9 @@
     if (currentHost) { try { currentHost.close(); } catch (e) {} currentHost = null; }
     showLiveScreen('screen-live-host');
     showPhase('screen-live-host', 'lobby');
-    document.getElementById('live-room-code').textContent = '開緊房…';
+    document.getElementById('live-room-code').textContent = '正在建立房間…';
     document.getElementById('live-players').innerHTML = '';
-    document.getElementById('live-status').textContent = '連線緊…';
+    document.getElementById('live-status').textContent = '正在連線…';
     var host = createHost({
       topicId: topicId,
       diff: diff,
@@ -674,8 +674,8 @@
       showPhase('screen-live-player', 'join');
     } else if (state.phase === 'lobby') {
       showPhase('screen-live-player', 'lobby');
-      document.getElementById('live-wait-room').textContent = '房號：' + state.room;
-      document.getElementById('live-wait-name').textContent = '你係：' + state.name;
+      document.getElementById('live-wait-room').textContent = '房間編號：' + state.room;
+      document.getElementById('live-wait-name').textContent = '你是：' + state.name;
     } else if (state.phase === 'question') {
       showPhase('screen-live-player', 'question');
       var q = state.question;
@@ -707,7 +707,7 @@
       var cdEl = document.getElementById('live-p-countdown');
       var tick = function () {
         var left = Math.max(0, Math.ceil(((q.receivedAt || q.startedAt) + q.limitMs - Date.now()) / 1000));
-        cdEl.textContent = '剩 ' + left + ' 秒';
+        cdEl.textContent = '還剩 ' + left + ' 秒';
         if (left <= 0) {
           clearInterval(playerTimerId);
           box.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
@@ -721,22 +721,22 @@
       var correct = state.myAnswer !== null && state.myAnswer !== undefined &&
         String(state.myAnswer) === String(state.correctValue);
       var html = correct
-        ? '<p class="live-result-good">答啱！＋' + state.myPoints + ' 分</p>'
-        : '<p class="live-result-bad">唔啱，正確答案係 <strong>' + esc(state.correctLabel) + '</strong></p>';
-      html += '<p class="live-my-score">你而家第 ' + (state.myRank || '—') + ' 名 · ' + state.myScore + ' 分</p>';
+        ? '<p class="live-result-good">答對了！＋' + state.myPoints + ' 分</p>'
+        : '<p class="live-result-bad">不正確，正確答案是 <strong>' + esc(state.correctLabel) + '</strong></p>';
+      html += '<p class="live-my-score">你現在第 ' + (state.myRank || '—') + ' 名 · ' + state.myScore + ' 分</p>';
       html += leaderboardHtml(state.leaderboard, state.playerId);
       document.getElementById('live-p-reveal').innerHTML = html;
     } else if (state.phase === 'end') {
       clearInterval(playerTimerId);
       showPhase('screen-live-player', 'end');
-      var endHtml = '<p class="live-my-score">你第 ' + (state.myRank || '—') + ' 名 · ' + state.myScore + ' 分 · 答啱 ' +
+      var endHtml = '<p class="live-my-score">你第 ' + (state.myRank || '—') + ' 名 · ' + state.myScore + ' 分 · 答對 ' +
         state.myCorrect + ' / ' + state.total + ' 題</p>';
       endHtml += leaderboardHtml(state.leaderboard, state.playerId);
       document.getElementById('live-p-final').innerHTML = endHtml;
     } else if (state.phase === 'closed') {
       clearInterval(playerTimerId);
       showPhase('screen-live-player', 'end');
-      document.getElementById('live-p-final').innerHTML = '<p class="live-empty">老師已經結束呢場搶答。</p>';
+      document.getElementById('live-p-final').innerHTML = '<p class="live-empty">老師已經結束這場搶答。</p>';
     }
   }
 
@@ -763,7 +763,7 @@
       return player;
     }).catch(function (e) {
       player.state.error = e && e.message ? e.message : String(e);
-      alert('加入失敗：' + player.state.error + '，請檢查房號再試。');
+      alert('加入失敗：' + player.state.error + '，請檢查房間編號再試。');
       showJoin(room);
       throw e;
     });

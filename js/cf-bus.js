@@ -100,7 +100,7 @@
     watchdogTimer = setTimeout(function () {
       watchdogTimer = null;
       if (!connected && !ended && opts.onError) {
-        try { opts.onError(new Error('連唔到中轉伺服器，請檢查網絡再試')); } catch (e) {}
+        try { opts.onError(new Error('連接不到中轉伺服器，請檢查網絡再試')); } catch (e) {}
       }
     }, CONNECT_WATCHDOG_MS);
 

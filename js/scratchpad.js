@@ -127,7 +127,7 @@
     wrap.innerHTML =
       '<div class="scratch-toolbar">' +
       '<span class="scratch-label">算草區</span>' +
-      '<button type="button" class="scratch-resize">拖高</button>' +
+      '<button type="button" class="scratch-resize">拉高</button>' +
       '<button type="button" class="scratch-clear">清除</button>' +
       '</div>' +
       '<canvas class="scratch-canvas" aria-label="算草區畫布"></canvas>';

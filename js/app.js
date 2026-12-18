@@ -29,16 +29,16 @@
   var DIFF_NAME = { easy: '簡易', normal: '普通', hard: '挑戰', expert: '專家' };
 
   var BLURB = {
-    mul: '兩位數或三位數乘一位數，同三個數相乘。',
+    mul: '兩位數或三位數乘一位數，以及三個數相乘。',
     div: '兩位數或三位數除一位數，有餘數就填商和餘。',
     brackets: '認識圓括號 ( )，先算括號內的部分（小三三數加減混合）。',
     muladd: '乘加、乘減兩步混合計算，記得「先乘後加減」。',
-    weight: '克同公斤換算，1 公斤 = 1000 克。',
-    time24: '12 小時同 24 小時互換，記得補零。',
+    weight: '克和公斤換算，1 公斤 = 1000 克。',
+    time24: '12 小時和 24 小時互換，記得補零。',
     parallel: '平行線不相交，距離處處相等。',
-    para: '兩組對邊分別平行。正方形同長方形都係平行四邊形。',
+    para: '兩組對邊分別平行。正方形和長方形都是平行四邊形。',
     triangle: '辨認等邊、等腰、直角、等腰直角及不等邊三角形，以及它們的關係。',
-    solids: '辨認立體圖形：角柱、圓柱、角錐、圓錐同球，認識佢哋嘅名稱同特徵。',
+    solids: '辨認立體圖形：角柱、圓柱、角錐、圓錐和球，認識它們的名稱和特徵。',
     cross: '一題結合兩個課題，例如圓括號加除法、乘法加重量、三角形加周界。'
   };
 
@@ -215,10 +215,10 @@
     var ul = $('#battle-board');
     if (!ul) return;
     var sub = $('#battle-board-sub');
-    if (sub) sub.textContent = '「' + topicName(state.topic) + '」課題嘅最高分對戰';
+    if (sub) sub.textContent = '「' + topicName(state.topic) + '」課題的最高分對戰';
     var top = Battle3D.topForTopic(state.topic, 5);
     if (!top.length) {
-      ul.innerHTML = '<li class="b3d-board-empty">呢個課題未有對戰紀錄，快啲開一局啦！</li>';
+      ul.innerHTML = '<li class="b3d-board-empty">這個課題還沒有對戰紀錄，快一點開始一局吧！</li>';
     } else {
       var medals = ['🥇', '🥈', '🥉', '4', '5'];
       ul.innerHTML = top.map(function (e, i) {
@@ -816,7 +816,7 @@
         '<p class="guide-card__prompt">' + Frac.escape(tip) + '</p>' +
         '<div class="guide-card__actions">' +
         '<button type="button" class="btn btn-primary" id="btn-guide-retry">我明白了，再試一次</button>' +
-        '<button type="button" class="btn btn-ghost" id="btn-guide-skip">睇正確答案</button>' +
+        '<button type="button" class="btn btn-ghost" id="btn-guide-skip">看正確答案</button>' +
         '</div>';
       card.insertBefore(box, $('#next-wrap').parentNode === card ? $('#next-wrap') : null);
       if ($('#next-wrap') && $('#next-wrap').parentNode === $('#answer-area')) {
@@ -860,7 +860,7 @@
     }
     bodyHtml += '<div class="guide-card__result" id="guide-step-result"></div>' +
       '<div class="guide-card__actions" style="margin-top:0.5rem">' +
-      '<button type="button" class="btn btn-ghost" id="btn-guide-explain" style="font-size:0.85rem">直接睇解說</button>' +
+      '<button type="button" class="btn btn-ghost" id="btn-guide-explain" style="font-size:0.85rem">直接看解說</button>' +
       '</div>';
 
     box.innerHTML = bodyHtml;
@@ -1120,7 +1120,7 @@
 
     if (!result.triggerGuide && !result.finalFail) {
       // 第 1 或 第 2 次答錯：重試機會
-      fb.innerHTML = iconNo + ' <span>唔啱，再試一次！（第 ' + result.attempts + '/3 次，錯 3 次會有小芽引導）</span>';
+      fb.innerHTML = iconNo + ' <span>不正確，再試一次！（第 ' + result.attempts + '/3 次，錯 3 次會有小芽引導）</span>';
       if (btnEl) {
         btnEl.classList.add('wrong');
         setTimeout(function () { btnEl.classList.remove('wrong'); }, 550);
@@ -1141,7 +1141,7 @@
     s.lockedElapsedMs = result.elapsedMs;
     var q = Game.currentQuestion(s);
     var explain = (q && q.guide && q.guide.explainHtml) ? ('<br><small>' + q.guide.explainHtml + '</small>') : '';
-    fb.innerHTML = iconNo + ' <span>唔啱。正確答案：' + formatAnswerDisplay(result.answer, q) + explain + '</span>';
+    fb.innerHTML = iconNo + ' <span>不正確。正確答案：' + formatAnswerDisplay(result.answer, q) + explain + '</span>';
     if (btnEl) btnEl.classList.add('wrong');
     setAnswerAreaEnabled(false);
     var nw2 = $('#next-wrap');
@@ -1176,7 +1176,7 @@
       fb.classList.add('ok', 'show');
       var secsWon = Game.formatSeconds(result.elapsedMs);
       if (result.pace === 'slow') {
-        fb.innerHTML = iconOk + ' <span>答啱但太慢 · ' + secsWon + ' 秒</span>';
+        fb.innerHTML = iconOk + ' <span>答對了，但太慢 · ' + secsWon + ' 秒</span>';
       } else {
         var comboWon = result.player.streak >= 2 ? ' · 連擊 ' + result.player.streak : '';
         fb.innerHTML = iconOk + ' <span>好快！' + secsWon + ' 秒' + comboWon +
@@ -1211,7 +1211,7 @@
     panel.classList.add('got-no');
     setBattleFx(playerIndex, 'hit');
     fb.classList.add('no', 'show');
-    fb.innerHTML = iconNo + ' <span>唔啱 · 對手仲可以搶答</span>';
+    fb.innerHTML = iconNo + ' <span>不正確 · 對手還可以搶答</span>';
     if (btnEl) btnEl.classList.add('wrong');
     state.advPose = 'stumble';
     renderVersusCenter('stumble');
@@ -1225,10 +1225,10 @@
     if (result.bothWrong) {
       s.lockedElapsedMs = result.elapsedMs;
       var reveal = formatAnswerDisplay(result.answer, Game.currentQuestion(s));
-      fb.innerHTML = iconNo + ' <span>兩邊都唔啱 · 答案：' + reveal + '</span>';
+      fb.innerHTML = iconNo + ' <span>兩邊都不正確 · 答案：' + reveal + '</span>';
       var ofb2 = $('#vs-feedback-' + other);
       ofb2.classList.add('no', 'show');
-      ofb2.innerHTML = iconNo + ' <span>兩邊都唔啱 · 答案：' + reveal + '</span>';
+      ofb2.innerHTML = iconNo + ' <span>兩邊都不正確 · 答案：' + reveal + '</span>';
       $('#btn-vs-next').hidden = false;
       $('#btn-vs-next').textContent = '下一題 →';
     } else {
@@ -1355,7 +1355,7 @@
   }
 
   function reviewList(reviews, names) {
-    if (!reviews || !reviews.length) return '<p class="review-empty">今次冇錯題，好犀利！</p>';
+    if (!reviews || !reviews.length) return '<p class="review-empty">這次沒有錯題，真厲害！</p>';
     return '<ul class="review-list">' + reviews.map(function (r) {
       var who = names ? ((names[r.playerIndex] || '') + ' · ') : '';
       return '<li>' +
@@ -1391,7 +1391,7 @@
       html += '<div class="end-hero"><div class="big-score">' + sum.players[0].score + '</div><p>得分</p></div>';
       html += statCards(sum.players[0]);
     }
-    html += '<h2 class="section-title">再睇一眼</h2>' + reviewList(sum.reviews, s.mode === 'versus' ? [sum.players[0].name, sum.players[1].name] : null);
+    html += '<h2 class="section-title">再看一次</h2>' + reviewList(sum.reviews, s.mode === 'versus' ? [sum.players[0].name, sum.players[1].name] : null);
     return html;
   }
 
@@ -1411,7 +1411,7 @@
         $$('[data-mode]').forEach(function (b) { b.classList.toggle('selected', b === btn); });
         renderBattleSetup();
         var startBtn = $('#btn-start');
-        if (startBtn) startBtn.textContent = state.mode === 'live' ? '開一場搶答 ▶' : '開始遊戲 ▶';
+        if (startBtn) startBtn.textContent = state.mode === 'live' ? '開始一場搶答 ▶' : '開始遊戲 ▶';
       });
     });
     $$('[data-diff]').forEach(function (btn) {
@@ -1487,8 +1487,8 @@
       SFX.click();
       var room = ($('#live-join-room').value || '').trim().toUpperCase();
       var name = ($('#live-join-name').value || '').trim();
-      if (!room) { alert('請輸入房號。'); return; }
-      if (!name) { alert('請輸入你嘅名。'); return; }
+      if (!room) { alert('請輸入房間編號。'); return; }
+      if (!name) { alert('請輸入你的名字。'); return; }
       Live.startPlayer(room, name);
     });
     $('#btn-live-join-home').addEventListener('click', function () {

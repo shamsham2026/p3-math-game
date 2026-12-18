@@ -26,7 +26,7 @@
     var b = sum - a;
     var prompt = GH.lead('計算（圓括號＋除法）：') +
       GH.expr('(' + a + ' + ' + b + ') ÷ ' + c + ' ＝ ？') +
-      GH.hint('有括號先計括號入面，再做除法。');
+      GH.hint('有括號先計算括號裏面，再做除法。');
     return GH.fillQ('cross', prompt, q, {
       placeholder: '輸入商',
       meta: { unit: 'X', kind: 'bracket-div', pair: '圓括號＋除法' }
@@ -44,7 +44,7 @@
     var ans = p / c;
     var prompt = GH.lead('由左至右計算（乘法＋除法）：') +
       GH.expr(a + ' × ' + b + ' ÷ ' + c + ' ＝ ？') +
-      GH.hint('先計乘法，再計除法。');
+      GH.hint('先計算乘法，再計算除法。');
     return GH.fillQ('cross', prompt, ans, {
       placeholder: '輸入答案',
       meta: { unit: 'X', kind: 'mul-div', pair: '乘法＋除法' }
@@ -63,9 +63,9 @@
       : '(' + b + ' + ' + c + ') × ' + a;
     var bar = D.barModel(
       [{ label: String(b), value: b }, { label: String(c), value: c }],
-      { title: '括號入面先加埋', totalLabel: '括號入面一共多少？' });
+      { title: '括號裏面先相加', totalLabel: '括號裏面一共多少？' });
     var prompt = GH.lead('計算（括號＋乘法）：') + GH.expr(exprText + ' ＝ ？') + bar +
-      GH.hint('有括號先計括號入面，再計乘法。');
+      GH.hint('有括號先計算括號裏面，再計算乘法。');
     return GH.fillQ('cross', prompt, ans, {
       placeholder: '輸入積',
       meta: { unit: 'X', kind: 'bracket-mul', pair: '圓括號＋乘法' }
@@ -78,10 +78,10 @@
     var g = U.pick(diff === 'expert' ? [125, 250, 350, 450, 750] : [100, 200, 250, 500]);
     var total = n * g;
     var who = GH.name();
-    var prompt = GH.word(who + '買咗 ' + n + ' 包糖，每包重 ' + g + ' 克。一共重幾多克？') +
+    var prompt = GH.word(who + '買了 ' + n + ' 包糖，每包重 ' + g + ' 克。一共重多少克？') +
       D.barModel(
         Array.from({ length: n }, function () { return { label: g + ' 克', value: g }; }),
-        { title: '每包 ' + g + ' 克，一共有 ' + n + ' 包', totalLabel: '一共重幾多克？' });
+        { title: '每包 ' + g + ' 克，一共有 ' + n + ' 包', totalLabel: '一共重多少克？' });
     return GH.fillQ('cross', prompt, total, {
       unitText: '克', placeholder: '輸入克數',
       meta: { unit: 'X', kind: 'mul-weight', pair: '乘法＋重量' }
@@ -93,7 +93,7 @@
     var n = U.randInt(2, diff === 'expert' ? 9 : 6);
     var per = U.pick(diff === 'expert' ? [125, 250, 350, 450] : [100, 200, 250, 500]);
     var total = n * per;
-    var prompt = GH.word('一袋米重 ' + total + ' 克，平均分裝成 ' + n + ' 小包。每小包重幾多克？') +
+    var prompt = GH.word('一袋米重 ' + total + ' 克，平均分裝成 ' + n + ' 小包。每小包重多少克？') +
       D.barGroups(total, n, '一共 ' + total + ' 克') +
       D.balance(total + ' 克', n + ' 包', 'ask');
     return GH.fillQ('cross', prompt, per, {
@@ -123,7 +123,7 @@
     return GH.fillQ('cross',
       GH.lead('下面三角形的三條邊分別長 ' + a + ' cm、' + b + ' cm、' + c + ' cm。它的周界是多少厘米？') +
       D.labelledTriangle(a, b, c) +
-      GH.hint('周界 = 三條邊長度加埋。'),
+      GH.hint('周界 = 三條邊的長度相加。'),
       per, {
         unitText: '厘米', placeholder: '輸入周界',
         meta: { unit: 'X', kind: 'tri-perimeter', pair: '三角形＋周界' }
@@ -139,11 +139,11 @@
     var t1 = price * q1, t2 = price * q2;
     var diffAmt = Math.abs(t1 - t2);
     var n1 = GH.name(), n2 = GH.name();
-    var prompt = GH.word(n1 + '買咗 ' + q1 + ' 盒每盒 ' + price + ' 元嘅顏色筆，' +
-      n2 + '買咗 ' + q2 + ' 盒同樣嘅顏色筆。' + n1 + '比' + n2 + '多付幾多蚊？') +
+    var prompt = GH.word(n1 + '買了 ' + q1 + ' 盒每盒 ' + price + ' 元的顏色筆，' +
+      n2 + '買了 ' + q2 + ' 盒同樣的顏色筆。' + n1 + '比' + n2 + '多付多少元？') +
       D.barModel(
         [{ label: n1 + '：' + t1 + ' 元', value: Math.max(t1, t2) }, { label: n2 + '：' + t2 + ' 元', value: Math.min(t1, t2) }],
-        { title: '先計兩個人各付幾多，再比較', totalLabel: '相差幾多蚊？' });
+        { title: '先計算兩人各付多少，再比較', totalLabel: '相差多少元？' });
     return GH.fillQ('cross', prompt, diffAmt, {
       unitText: '元', placeholder: '輸入元數',
       meta: { unit: 'X', kind: 'mul-compare', pair: '乘法＋比較' }
@@ -155,10 +155,10 @@
     var per = U.pick(diff === 'expert' ? [35, 40, 45, 50] : [30, 40, 45]);
     var n = U.randInt(2, diff === 'expert' ? 9 : 6);
     var total = per * n;
-    var prompt = GH.word('每節課 ' + per + ' 分鐘，今日有 ' + n + ' 節課。一共上課幾多分鐘？') +
+    var prompt = GH.word('每節課 ' + per + ' 分鐘，今天有 ' + n + ' 節課。一共上課多少分鐘？') +
       D.barModel(
         Array.from({ length: n }, function () { return { label: per + ' 分', value: per }; }),
-        { title: '每節 ' + per + ' 分鐘，一共有 ' + n + ' 節', totalLabel: '一共幾多分鐘？' });
+        { title: '每節 ' + per + ' 分鐘，一共有 ' + n + ' 節', totalLabel: '一共多少分鐘？' });
     return GH.fillQ('cross', prompt, total, {
       unitText: '分鐘', placeholder: '輸入分鐘',
       meta: { unit: 'X', kind: 'time-mul', pair: '時間＋乘法' }
@@ -170,10 +170,10 @@
     var k1 = U.pick(['rect', 'para', 'trap']);
     var k2 = U.pick(['square', 'para', 'trap', 'tri']);
     var total = D.parallelPairCount(k1) + D.parallelPairCount(k2);
-    var prompt = GH.lead('下面兩個圖形加埋，一共有幾組互相平行的對邊？') +
+    var prompt = GH.lead('下面兩個圖形合起來，一共有多少組互相平行的對邊？') +
       '<div class="pic-pair"><div><p class="q-hint">圖甲</p>' + D.shapeSvg(k1, { arrows: true }) + '</div>' +
       '<div><p class="q-hint">圖乙</p>' + D.shapeSvg(k2, { arrows: true }) + '</div></div>' +
-      GH.hint('一個圖形一組一組咁數，再加埋。');
+      GH.hint('一個圖形一組一組地數，再相加。');
     return GH.fillQ('cross', prompt, total, {
       placeholder: '輸入組數',
       meta: { unit: 'X', kind: 'para-parallel', pair: '平行線＋平行四邊形' }
@@ -188,7 +188,7 @@
     var ans = (a - b) * c;
     var prompt = GH.lead('計算（括號＋乘法）：') +
       GH.expr('(' + a + ' − ' + b + ') × ' + c + ' ＝ ？') +
-      GH.hint('有括號先計括號入面，再計乘法。');
+      GH.hint('有括號先計算括號裏面，再計算乘法。');
     return GH.fillQ('cross', prompt, ans, {
       placeholder: '輸入積',
       meta: { unit: 'X', kind: 'bracket-mulsub', pair: '圓括號＋乘法' }

@@ -258,10 +258,10 @@
       if (d.finished) {
         status.textContent = d.winner == null ? '平手！' : (d.winner === 0 ? d.a.name + ' 勝出！' : d.b.name + ' 勝出！');
       } else if (d.aiThinking) {
-        status.textContent = 'AI 諗緊…';
+        status.textContent = 'AI 正在想…';
         status.classList.add('thinking');
       } else {
-        status.textContent = '答啱就出招！連擊越多，分越高。';
+        status.textContent = '答對就出招！連擊越多，分越高。';
         status.classList.remove('thinking');
       }
     }

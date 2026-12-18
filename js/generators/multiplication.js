@@ -153,7 +153,7 @@
     if (diff === 'normal' && U.randInt(0, 2) === 0) n = threeDigit(m, true);
     var who = GH.name();
     var stories = [
-      { t: who + '有 ' + m + ' 盒蠟筆，每盒有 ' + n + ' 枝。共有多少枝蠟筆？', u: '枝' },
+      { t: who + '有 ' + m + ' 盒蠟筆，每盒有 ' + n + ' 支。共有多少支蠟筆？', u: '支' },
       { t: '禮堂有 ' + m + ' 排椅子，每排有 ' + n + ' 張。共有多少張椅子？', u: '張' },
       { t: '一本練習簿售 ' + n + ' 元，買 ' + m + ' 本共要付多少元？', u: '元' },
       { t: '每包有 ' + n + ' 塊餅乾，' + who + '買了 ' + m + ' 包。共有多少塊餅乾？', u: '塊' }
@@ -165,7 +165,7 @@
       stories = [
         { t: '倉庫有 ' + m + ' 箱汽水，每箱 ' + n + ' 罐。共有多少罐？', u: '罐' },
         { t: '印刷廠印了 ' + m + ' 疊練習紙，每疊 ' + n + ' 張。共有多少張？', u: '張' },
-        { t: who + '的學校訂了 ' + m + ' 盒顏色筆，每盒 ' + n + ' 枝。共有多少枝？', u: '枝' }
+        { t: who + '的學校訂了 ' + m + ' 盒顏色筆，每盒 ' + n + ' 支。共有多少支？', u: '支' }
       ];
     }
     var s = U.pick(stories);
@@ -198,9 +198,9 @@
     var factors = [per, packs, boxes];
     GH.assertMulFactors(factors);
     var who = GH.name();
-    var prompt = GH.word(who + '買顏色筆：每盒有 ' + per + ' 枝，每袋有 ' + packs +
-      ' 盒，共買 ' + boxes + ' 袋。一共有多少枝顏色筆？');
-    return mulFinish(factors, prompt, { unitText: '枝', placeholder: '輸入答案' });
+    var prompt = GH.word(who + '買顏色筆：每盒有 ' + per + ' 支，每袋有 ' + packs +
+      ' 盒，共買 ' + boxes + ' 袋。一共有多少支顏色筆？');
+    return mulFinish(factors, prompt, { unitText: '支', placeholder: '輸入答案' });
   }
 
   function genEstimate(diff) {
@@ -213,9 +213,9 @@
     var est = GH.estimateChoices(exact, step);
     var best = est.answer;
     var choices = U.mcChoices(best, est.options.filter(function (x) { return x !== best; }));
-    var prompt = GH.lead('下面哪個數最接近 ' + n + ' × ' + m + ' 的結果？') +
+    var prompt = GH.lead('下面哪一個數最接近 ' + n + ' × ' + m + ' 的結果？') +
       D.numberLine(Math.max(0, Math.floor((best - 3 * step) / step) * step), best + 3 * step, step,
-        est.options.map(function (v) { return v; }), { title: '數線：睇吓邊個數最接近' }) +
+        est.options.map(function (v) { return v; }), { title: '數線：看一看哪一個數最接近' }) +
       GH.hint('可以先估算，也可以算出實數再選擇最接近的答案。');
     return GH.choiceQ('mul', prompt, best, choices.map(function (c) {
       return { value: c.value, label: String(c.label) };
@@ -280,7 +280,7 @@
     var who = GH.name();
     var stories = [
       { t: '倉庫有 ' + m3 + ' 箱汽水，每箱有 ' + n3 + ' 罐。共有多少罐汽水？', u: '罐' },
-      { t: who + '的學校訂了 ' + m3 + ' 盒顏色筆，每盒有 ' + n3 + ' 枝。共有多少枝顏色筆？', u: '枝' },
+      { t: who + '的學校訂了 ' + m3 + ' 盒顏色筆，每盒有 ' + n3 + ' 支。共有多少支顏色筆？', u: '支' },
       { t: '印刷廠印了 ' + m3 + ' 疊練習紙，每疊有 ' + n3 + ' 張。共有多少張練習紙？', u: '張' }
     ];
     var st = U.pick(stories);

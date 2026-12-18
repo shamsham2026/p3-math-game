@@ -14,18 +14,18 @@
   var D = global.Diagrams;
 
   var SOLIDS = [
-    { id: 'triPrism', name: '三角柱', group: 'prism', base: '三角形', desc: '上下兩個底面都係三角形，側面係 3 個長方形', pic: true },
-    { id: 'squarePrism', name: '四角柱', group: 'prism', base: '四邊形', desc: '上下兩個底面都係四邊形，側面係 4 個長方形', pic: true },
-    { id: 'pentPrism', name: '五角柱', group: 'prism', base: '五邊形', desc: '上下兩個底面都係五邊形，側面係 5 個長方形', pic: true },
-    { id: 'hexPrism', name: '六角柱', group: 'prism', base: '六邊形', desc: '上下兩個底面都係六邊形，側面係 6 個長方形', pic: true },
-    { id: 'cylinder', name: '圓柱', group: 'cylinder', base: '圓形', desc: '上下兩個底面都係圓形，側面係 1 個曲面', pic: true },
-    { id: 'cuboid', name: '長方體', group: 'prism', base: '長方形', desc: '6 個面都係長方形', pic: true },
-    { id: 'cube', name: '正方體', group: 'prism', base: '正方形', desc: '6 個面都係正方形', pic: true },
-    { id: 'triPyramid', name: '三角錐', group: 'pyramid', base: '三角形', desc: '底面係三角形，側面係 3 個三角形', pic: true },
-    { id: 'squarePyramid', name: '四角錐', group: 'pyramid', base: '四邊形', desc: '底面係四邊形，側面係 4 個三角形', pic: true },
-    { id: 'pentPyramid', name: '五角錐', group: 'pyramid', base: '五邊形', desc: '底面係五邊形，側面係 5 個三角形', pic: true },
-    { id: 'cone', name: '圓錐', group: 'cone', base: '圓形', desc: '底面係 1 個圓形，側面係 1 個曲面', pic: true },
-    { id: 'sphere', name: '球', group: 'sphere', base: '沒有底面', desc: '整個立體圖形都係曲面，沒有任何平面', pic: true }
+    { id: 'triPrism', name: '三角柱', group: 'prism', base: '三角形', desc: '上下兩個底面都是三角形，側面是 3 個長方形', pic: true },
+    { id: 'squarePrism', name: '四角柱', group: 'prism', base: '四邊形', desc: '上下兩個底面都是四邊形，側面是 4 個長方形', pic: true },
+    { id: 'pentPrism', name: '五角柱', group: 'prism', base: '五邊形', desc: '上下兩個底面都是五邊形，側面是 5 個長方形', pic: true },
+    { id: 'hexPrism', name: '六角柱', group: 'prism', base: '六邊形', desc: '上下兩個底面都是六邊形，側面是 6 個長方形', pic: true },
+    { id: 'cylinder', name: '圓柱', group: 'cylinder', base: '圓形', desc: '上下兩個底面都是圓形，側面是 1 個曲面', pic: true },
+    { id: 'cuboid', name: '長方體', group: 'prism', base: '長方形', desc: '6 個面都是長方形', pic: true },
+    { id: 'cube', name: '正方體', group: 'prism', base: '正方形', desc: '6 個面都是正方形', pic: true },
+    { id: 'triPyramid', name: '三角錐', group: 'pyramid', base: '三角形', desc: '底面是三角形，側面是 3 個三角形', pic: true },
+    { id: 'squarePyramid', name: '四角錐', group: 'pyramid', base: '四邊形', desc: '底面是四邊形，側面是 4 個三角形', pic: true },
+    { id: 'pentPyramid', name: '五角錐', group: 'pyramid', base: '五邊形', desc: '底面是五邊形，側面是 5 個三角形', pic: true },
+    { id: 'cone', name: '圓錐', group: 'cone', base: '圓形', desc: '底面是 1 個圓形，側面是 1 個曲面', pic: true },
+    { id: 'sphere', name: '球', group: 'sphere', base: '沒有底面', desc: '整個立體圖形都是曲面，沒有任何平面', pic: true }
   ];
 
   // 會同時成立的配對：作答時不能並列（長方體／正方體都是四角柱的一種）
@@ -43,7 +43,7 @@
   function isColumn(s) { return s.group === 'prism' || s.group === 'cylinder'; }
   function isConeFam(s) { return s.group === 'pyramid' || s.group === 'cone'; }
   function familyLabel(s) {
-    return isColumn(s) ? '柱體' : (isConeFam(s) ? '錐體' : '兩者都唔係');
+    return isColumn(s) ? '柱體' : (isConeFam(s) ? '錐體' : '兩者都不是');
   }
 
   function nameChoices(correct, distractSpecs, withPics) {
@@ -70,7 +70,7 @@
   function baseGuide(spec) {
     if (spec.id === 'sphere') {
       return {
-        stepPromptHtml: '先想一想：呢個立體圖形有冇平面？',
+        stepPromptHtml: '先想一想：這個立體圖形有沒有平面？',
         stepType: 'mc',
         stepChoices: [
           { value: 'none', label: '沒有任何平面' },
@@ -78,8 +78,8 @@
           { value: 'two', label: '有 2 個平面' }
         ],
         stepAnswer: 'none',
-        afterHintHtml: '答對了！佢成個都係曲面，所以佢係「球」。',
-        explainHtml: '因為整個立體圖形都係曲面，沒有任何平面，所以是「球」。'
+        afterHintHtml: '答對了！它整個都是曲面，所以它是「球」。',
+        explainHtml: '因為整個立體圖形都是曲面，沒有任何平面，所以是「球」。'
       };
     }
     var bases = ['三角形', '四邊形', '五邊形', '六邊形', '圓形', '沒有底面'];
@@ -87,26 +87,26 @@
     ch.push(spec.base);
     ch = U.shuffle(ch).map(function (b) { return { value: b, label: b }; });
     return {
-      stepPromptHtml: '先睇底面：呢個立體圖形嘅底面係咩形狀？',
+      stepPromptHtml: '先看底面：這個立體圖形的底面是甚麼形狀？',
       stepType: 'mc',
       stepChoices: ch,
       stepAnswer: spec.base,
-      afterHintHtml: '底面係「' + spec.base + '」，再睇埋側面，就可以肯定佢係「' + spec.name + '」。',
+      afterHintHtml: '底面是「' + spec.base + '」，再看側面，就可以肯定它是「' + spec.name + '」。',
       explainHtml: '因為' + spec.desc + '，所以是「' + spec.name + '」。'
     };
   }
 
   function familyGuide(spec) {
     return {
-      stepPromptHtml: '先想一想：呢個立體圖形屬於柱體、錐體，定係兩者都唔係？',
+      stepPromptHtml: '先想一想：這個立體圖形屬於柱體、錐體，還是兩者都不是？',
       stepType: 'mc',
       stepChoices: [
         { value: '柱體', label: '柱體' },
         { value: '錐體', label: '錐體' },
-        { value: '兩者都唔係', label: '兩者都唔係' }
+        { value: '兩者都不是', label: '兩者都不是' }
       ],
       stepAnswer: familyLabel(spec),
-      afterHintHtml: '答對了！佢屬於「' + familyLabel(spec) + '」。再睇埋面嘅形狀，就可以肯定佢係「' + spec.name + '」。',
+      afterHintHtml: '答對了！它屬於「' + familyLabel(spec) + '」。再看面的形狀，就可以肯定它是「' + spec.name + '」。',
       explainHtml: '因為' + spec.desc + '，所以是「' + spec.name + '」。'
     };
   }
@@ -117,7 +117,7 @@
     var distract = chooseDistractors(spec, 3, sameHeavy);
     return GH.choiceQ(
       'solids',
-      GH.lead('觀察下圖，這是一個什麼立體圖形？') + D.solidSvg(spec.id),
+      GH.lead('觀察下圖，這是一個甚麼立體圖形？') + D.solidSvg(spec.id),
       spec.name,
       nameChoices(spec, distract),
       { guide: baseGuide(spec), meta: { unit: '3S3', kind: 'picture' } }
@@ -178,7 +178,7 @@
     choices.push({ value: spec.desc, label: spec.desc });
     return GH.choiceQ(
       'solids',
-      GH.lead('「' + spec.name + '」嘅特徵係點？揀一個正確嘅描述。') +
+      GH.lead('「' + spec.name + '」的特徵是甚麼？選出一個正確的描述。') +
         D.solidSvg(spec.id),
       spec.desc,
       choices,
@@ -194,17 +194,17 @@
     { q: '球是錐體。', ans: false, pic: 'sphere', explain: '球既不是柱體，也不是錐體；它整個都是曲面。' },
     { q: '三角錐是錐體。', ans: true, pic: 'triPyramid', explain: '錐體包括角錐和圓錐，三角錐是角錐的一種。' },
     { q: '角柱的上下兩個底面形狀相同。', ans: true, pic: 'triPrism', explain: '角柱的兩個底面形狀和大小都相同。' },
-    { q: '圓錐有兩個圓形嘅底面。', ans: false, pic: 'cone', explain: '圓錐只有 1 個圓形嘅底面，另一個面是曲面。' },
+    { q: '圓錐有兩個圓形的底面。', ans: false, pic: 'cone', explain: '圓錐只有 1 個圓形的底面，另一個面是曲面。' },
     { q: '所有角錐的側面都是三角形。', ans: true, pic: 'squarePyramid', explain: '角錐的側面一定是三角形，底面才是多邊形。' },
-    { q: '五角柱的側面都是長方形。', ans: true, pic: 'pentPrism', explain: '五角柱有 5 個長方形嘅側面，上下底面是五邊形。' },
-    { q: '三角柱有兩個三角形嘅底面。', ans: true, pic: 'triPrism', explain: '三角柱的上下兩個底面都是三角形。' },
+    { q: '五角柱的側面都是長方形。', ans: true, pic: 'pentPrism', explain: '五角柱有 5 個長方形的側面，上下底面是五邊形。' },
+    { q: '三角柱有兩個三角形的底面。', ans: true, pic: 'triPrism', explain: '三角柱的上下兩個底面都是三角形。' },
     { q: '球有一個平面。', ans: false, pic: 'sphere', explain: '球整個都是曲面，沒有任何平面。' },
-    { q: '四角柱有 4 個長方形嘅側面。', ans: true, pic: 'squarePrism', explain: '四角柱的底面係四邊形，所以有 4 個長方形側面。' },
-    { q: '五角錐有 5 個三角形嘅側面。', ans: true, pic: 'pentPyramid', explain: '五角錐的底面係五邊形，所以有 5 個三角形側面。' },
-    { q: '圓柱有兩個圓形嘅底面。', ans: true, pic: 'cylinder', explain: '圓柱的上下兩個底面都係圓形。' },
+    { q: '四角柱有 4 個長方形的側面。', ans: true, pic: 'squarePrism', explain: '四角柱的底面是四邊形，所以有 4 個長方形側面。' },
+    { q: '五角錐有 5 個三角形的側面。', ans: true, pic: 'pentPyramid', explain: '五角錐的底面是五邊形，所以有 5 個三角形側面。' },
+    { q: '圓柱有兩個圓形的底面。', ans: true, pic: 'cylinder', explain: '圓柱的上下兩個底面都是圓形。' },
     { q: '三角錐有 4 個面。', ans: true, pic: 'triPyramid', explain: '三角錐有 1 個三角形底面加 3 個三角形側面，一共 4 個面。' },
-    { q: '六角柱的側面有 6 個。', ans: true, pic: 'hexPrism', explain: '六角柱的底面係六邊形，所以有 6 個長方形側面。' },
-    { q: '角錐的底面一定係三角形。', ans: false, pic: 'squarePyramid', explain: '角錐的底面可以係三角形、四邊形、五邊形等，唔一定係三角形。' }
+    { q: '六角柱的側面有 6 個。', ans: true, pic: 'hexPrism', explain: '六角柱的底面是六邊形，所以有 6 個長方形側面。' },
+    { q: '角錐的底面一定是三角形。', ans: false, pic: 'squarePyramid', explain: '角錐的底面可以是三角形、四邊形、五邊形等，不一定是三角形。' }
   ];
 
   function genFact() {
@@ -241,9 +241,9 @@
     var sides = { triPrism: 3, squarePrism: 4, pentPrism: 5, hexPrism: 6, triPyramid: 3, squarePyramid: 4, pentPyramid: 5 }[spec.id];
     var isPrism = spec.group === 'prism';
     var faceWord = isPrism ? '長方形' : '三角形';
-    var prompt = GH.lead('「' + spec.name + '」有幾個' + faceWord + '側面？') +
+    var prompt = GH.lead('「' + spec.name + '」有多少個' + faceWord + '側面？') +
       D.solidSvg(spec.id) +
-      GH.hint('數吓底面係幾邊形：底面有幾多條邊，就有幾個側面。');
+      GH.hint('數一數底面是幾邊形：底面有多少條邊，就有多少個側面。');
     return GH.fillQ('solids', prompt, sides, {
       placeholder: '輸入個數',
       meta: { unit: '3S3', kind: 'faces' }
@@ -254,9 +254,9 @@
     // 兩個特徵一齊問：底面形狀＋柱體／錐體
     var spec = U.pick(SOLIDS);
     var fam = familyLabel(spec);
-    var prompt = GH.lead('觀察下圖：呢個立體圖形的底面係咩形狀？佢屬於柱體、錐體，定係兩者都唔係？') +
+    var prompt = GH.lead('觀察下圖：這個立體圖形的底面是甚麼形狀？它屬於柱體、錐體，還是兩者都不是？') +
       D.solidSvg(spec.id);
-    var famChoices = ['柱體', '錐體', '兩者都唔係'];
+    var famChoices = ['柱體', '錐體', '兩者都不是'];
     var baseChoices = U.shuffle(['三角形', '四邊形', '五邊形', '六邊形', '圓形', '沒有底面'].filter(function (b) { return b !== spec.base; })).slice(0, 2);
     baseChoices.push(spec.base);
     // 兩步選擇題：先揀底面，再揀類別——用 MC 問底面，類別放喺引導
@@ -264,11 +264,11 @@
       U.shuffle(baseChoices).map(function (b) { return { value: b, label: b }; }),
       {
         guide: {
-          stepPromptHtml: '底面係「' + spec.base + '」。再諗吓：佢屬於柱體、錐體，定係兩者都唔係？',
+          stepPromptHtml: '底面是「' + spec.base + '」。再想一想：它屬於柱體、錐體，還是兩者都不是？',
           stepType: 'mc',
           stepChoices: famChoices.map(function (f) { return { value: f, label: f }; }),
           stepAnswer: fam,
-          afterHintHtml: '答對了！佢屬於「' + fam + '」，底面係「' + spec.base + '」，所以係「' + spec.name + '」。',
+          afterHintHtml: '答對了！它屬於「' + fam + '」，底面是「' + spec.base + '」，所以是「' + spec.name + '」。',
           explainHtml: '因為' + spec.desc + '，所以是「' + spec.name + '」。'
         },
         meta: { unit: '3S3', kind: 'two-feature' }
@@ -289,8 +289,8 @@
       return { value: sp.name, label: sp.name, labelHtml: D.solidCard(sp.id, sp.name) };
     });
     return GH.choiceQ('solids',
-      GH.lead('下面四個立體圖形，邊一個嘅側面最多？') +
-      GH.hint('數吓底面係幾邊形：底面有幾多條邊，就有幾個側面。'),
+      GH.lead('下面四個立體圖形，哪一個的側面最多？') +
+      GH.hint('數一數底面是幾邊形：底面有多少條邊，就有多少個側面。'),
       best.name, choices, {
         choiceLayout: 'shapes',
         meta: { unit: '3S3', kind: 'compare-faces' }
